@@ -3503,7 +3503,30 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   the ticket flag but never cleared `m_legs`; it now clears the legs, a confirm
   popup left open and its staged TP / SL. A Roll / Close still stages its legs
   after the switch.
-  `[queue][futures]` case; 590/590 pass, Linux build clean. Not yet
+  `[queue][futures]` case; 590/590 pass, Linux build clean. Verified live
+  (2026-11-30): an `/ES` order went to IB as the future (rejected only for
+  the paper account's missing futures trading permission).
+
+- [x] (unplanned, 2026-11-30) — **Futures dollar amounts use the contract
+  size (1.7.6)**. Rest of F-3 (`.claude/plans/futures-options.md`). Every
+  dollar figure on a futures order counted 1 dollar per point: a 4-point /ES
+  stop showed -$4 instead of -$200.
+  - The listed-months lookup keeps each month's `multiplier` (contract
+    details; /ES 50, /SIL 1000). `ui::ContractMultiplier(symbol)` gives it, 1
+    for a stock or before IB's details arrive; `ui::QtyUnit` gives "ct" / "sh".
+  - Pure `ComputeOrderImpact` gains a `multiplier` (default 1): the closing
+    leg's P&L is points x quantity x multiplier, the per-contract commission
+    is not multiplied, and the average cost stays in points.
+  - Chart: the order-impact strip, the confirm popup (contracts, multiplier,
+    notional, est. value, est. P&L %), the bracket STP / TP leg P&L on the
+    cursor, a working order line's P&L, the armed line's "~ $" notional, and
+    the position strip's computed unrealized P&L. Order Book: the impact strip,
+    est. value in the form and the confirm popup, and the ladder's P&L column.
+    A future's "cost" reads "notional", and sizes read "ct".
+  Not changed: a futures position doesn't reach the chart / Order Book yet -
+  IB reports it as "ES" with the average cost per contract, not "/ES 202612"
+  in points (F-4); Replay and the setup suggestions are stock-only.
+  `[order-impact][futures]` case; 591/591 pass, Linux build clean. Not yet
   live-tested.
 
 Derived-metric corrections (each verified against the real definition after an

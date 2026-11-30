@@ -80,6 +80,18 @@ inline double FuturesTickAt(const std::string& symbol, double price) {
     return fm->minTick > 0.0 ? fm->minTick : 0.0;
 }
 
+// Dollars per point per unit: a future's contract size (/ES 50, /SIL 1000),
+// 1 for anything else or while IB's details aren't in.
+inline double ContractMultiplier(const std::string& symbol) {
+    const core::services::FuturesMonth* fm = FuturesMonthOf(symbol);
+    return (fm && fm->multiplier > 0.0) ? fm->multiplier : 1.0;
+}
+
+// The order-size unit for labels: "ct" for a future, "sh" for a stock.
+inline const char* QtyUnit(const std::string& symbol) {
+    return core::services::IsFuturesSymbol(symbol) ? "ct" : "sh";
+}
+
 // `price` on a future's grid (dir 0 nearest, +1 up, -1 down); unchanged when
 // the tick isn't known.
 inline double SnapFuturesPrice(const std::string& symbol, double price, int dir = 0) {

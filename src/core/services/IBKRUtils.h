@@ -307,6 +307,7 @@ struct FuturesMonth {
     long        conId = 0;
     double      minTick = 0.0;    // IB's minimum tick
     int         marketRuleId = 0; // its price steps on the month's exchange (0 unknown)
+    double      multiplier = 0.0; // dollars per point per contract (0 unknown)
 };
 
 // Days since 1970-01-01 for a civil date.

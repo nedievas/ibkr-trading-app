@@ -56,7 +56,7 @@ Tasks:
   `MarketRule.h`). Used by the Order Book ladder step, chart order lines and
   chart-click prices, order entry, brackets and the stop / setup suggestions.
   Stocks keep today's grid where IB gives no rule. Dispatch test.
-- **F-3 — orders.** Chart and Order Book orders on a future carry a FUT spec
+- **F-3 — orders (done, 1.7.5-1.7.6; positions in F-4).** Chart and Order Book orders on a future carry a FUT spec
   (root, month, exchange, multiplier). Order impact, position strip, P&L
   previews and bracket P&L multiply by the contract size.
 - **F-4 — Portfolio.** FUT positions: value and P&L with the multiplier, live

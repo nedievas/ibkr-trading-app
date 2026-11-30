@@ -227,6 +227,8 @@ private:
         if (const double t = ui::FuturesTickAt(m_symbol, ref); t > 0.0) return t;
         return (ref > 0.0 && ref < 1.0) ? 0.0001 : 0.01;
     }
+    // Dollars per point per unit: a future's contract size, 1 for a stock.
+    double Mult() const { return ui::ContractMultiplier(m_symbol); }
     // A future's tick for showing prices (SIL's 0.005 needs 3 decimals); 0 for
     // a stock, whose prices keep PriceDecimals' own rule.
     double DisplayTick() const {

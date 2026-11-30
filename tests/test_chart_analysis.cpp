@@ -2101,3 +2101,21 @@ TEST_CASE("DetectCvdDivergence: swings without full CVD are ignored", "[cvd][div
     REQUIRE(DetectCvdDivergence(f.highs, f.lows, f.cvd, -1, {}).kind == CvdDivergenceKind::None);
     REQUIRE(DetectCvdDivergence(f.highs, f.lows, {1.0}, 0, {}).kind == CvdDivergenceKind::None);
 }
+
+TEST_CASE("ComputeOrderImpact: a future's P&L uses its multiplier", "[order-impact][futures]") {
+    using namespace core::services;
+    // Long 2 /ES at 6000.00, sell 1 at 6010.25: 10.25 points x $50 = $512.50,
+    // less $2.25 commission per contract.
+    auto imp = ComputeOrderImpact(2.0, 6000.0, 2.25, /*isBuy=*/false, 1.0, 6010.25, 50.0);
+    CHECK(imp.kind == OrderImpactKind::ReduceLong);
+    CHECK(imp.closePnL == Catch::Approx(512.50 - 2.25));
+    // Short 1 at 6000, buy 1 at 6004: -4 points x $50.
+    auto sh = ComputeOrderImpact(-1.0, 6000.0, 0.0, /*isBuy=*/true, 1.0, 6004.0, 50.0);
+    CHECK(sh.kind == OrderImpactKind::CloseShort);
+    CHECK(sh.closePnL == Catch::Approx(-200.0));
+    // Average cost stays in points, and a bad multiplier counts as 1.
+    auto add = ComputeOrderImpact(1.0, 6000.0, 0.0, true, 1.0, 6010.0, 50.0);
+    CHECK(add.newAvgCost == Catch::Approx(6005.0));
+    auto bad = ComputeOrderImpact(1.0, 100.0, 0.0, false, 1.0, 101.0, 0.0);
+    CHECK(bad.closePnL == Catch::Approx(1.0));
+}

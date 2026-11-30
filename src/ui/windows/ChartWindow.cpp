@@ -2539,7 +2539,9 @@ void ChartWindow::DrawConfirmPopup() {
     } else {
         ImGui::Text("Type:       %s", core::OrderTypeStr(o.type));
     }
-    ImGui::Text("Quantity:   %.0f shares", o.quantity);
+    ImGui::Text("Quantity:   %.0f %s", o.quantity,
+                core::services::IsFuturesSymbol(m_symbol) ? "contracts" : "shares");
+    if (Mult() != 1.0) ImGui::Text("Multiplier: %g  ($ per point)", Mult());
 
     ImGui::Spacing();
 
@@ -2674,7 +2676,7 @@ void ChartWindow::DrawConfirmPopup() {
         }
         if (refP > 0.0) {
             ImGui::Spacing();
-            ImGui::Text("Est. value: $%.2f", o.quantity * refP);
+            ImGui::Text("Est. value: $%.2f", o.quantity * refP * Mult());
         }
     }
 
@@ -2717,7 +2719,7 @@ void ChartWindow::DrawConfirmPopup() {
 
         if (fPrice > 0.0) {
             auto imp = core::services::ComputeOrderImpact(posQty, avgCost, commPerShare,
-                                                           isBuy, o.quantity, fPrice);
+                                                           isBuy, o.quantity, fPrice, Mult());
             if (imp.kind != core::services::OrderImpactKind::Invalid) {
                 ImGui::Spacing();
                 ImGui::Separator();
@@ -2761,8 +2763,8 @@ void ChartWindow::DrawConfirmPopup() {
                 if (imp.isClosingPath) {
                     double pctPnL = 0.0;
                     if (imp.closeQty > 0.0 && avgCost > 0.0)
-                        pctPnL = (imp.closePnL / (avgCost * imp.closeQty)) * 100.0;
-                    ImGui::Text("  Close:    %.0f sh", imp.closeQty);
+                        pctPnL = (imp.closePnL / (avgCost * imp.closeQty * Mult())) * 100.0;
+                    ImGui::Text("  Close:    %.0f %s", imp.closeQty, ui::QtyUnit(m_symbol));
                     ImGui::PushStyleColor(ImGuiCol_Text,
                         imp.closePnL >= 0.0 ? ImVec4(0.25f, 0.90f, 0.35f, 1.f)
                                             : ImVec4(0.95f, 0.40f, 0.30f, 1.f));
@@ -2774,9 +2776,12 @@ void ChartWindow::DrawConfirmPopup() {
                         ImGui::Text("  Open:     %.0f %s @ $%.*f", imp.openQty, openDir, core::services::PriceDecimals(fPrice, DisplayTick()), fPrice);
                     }
                 } else {
-                    ImGui::Text("  Shares:   %.0f @ $%.*f", o.quantity, core::services::PriceDecimals(fPrice, DisplayTick()), fPrice);
-                    ImGui::Text("  Cost:     ~ $%s",
-                                core::services::FormatThousands(o.quantity * fPrice, 2).c_str());
+                    ImGui::Text("  %s %.0f @ $%.*f",
+                                core::services::IsFuturesSymbol(m_symbol) ? "Contracts:" : "Shares:   ",
+                                o.quantity, core::services::PriceDecimals(fPrice, DisplayTick()), fPrice);
+                    ImGui::Text("  %s ~ $%s",
+                                core::services::IsFuturesSymbol(m_symbol) ? "Notional:" : "Cost:    ",
+                                core::services::FormatThousands(o.quantity * fPrice * Mult(), 2).c_str());
                 }
             }
         }
@@ -3331,7 +3336,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                                   ? m_position.commission / std::abs(m_position.qty) : 0.0;
             auto imp = core::services::ComputeOrderImpact(
                 m_position.qty, m_position.avgCost, commPerShare,
-                order.isBuy, (double)order.qty, price);
+                order.isBuy, (double)order.qty, price, Mult());
             if (!imp.isClosingPath) return std::nan("");
             return imp.closePnL;
         };
@@ -3594,7 +3599,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                     std::snprintf(pnlSeg, sizeof(pnlSeg), "  P&L %+.2f", pnl);
             } else if (m_orderQty > 0) {
                 std::snprintf(pnlSeg, sizeof(pnlSeg), "  ~ $%s",
-                              core::services::FormatThousands(linePrice * (double)m_orderQty, 0).c_str());
+                              core::services::FormatThousands(linePrice * (double)m_orderQty * Mult(), 0).c_str());
             }
             char extraSeg[32] = "";
             if (extra && extra[0]) std::snprintf(extraSeg, sizeof(extraSeg), "  %s", extra);
@@ -3637,7 +3642,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
             double commPerShare = m_position.commission / std::abs(m_position.qty);
             auto imp = core::services::ComputeOrderImpact(
                 m_position.qty, m_position.avgCost, commPerShare,
-                isBuy, (double)m_orderQty, price);
+                isBuy, (double)m_orderQty, price, Mult());
             if (!imp.isClosingPath) return std::numeric_limits<double>::quiet_NaN();
             return imp.closePnL;
         };
@@ -3659,7 +3664,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
             if (entry <= 0.0 || m_orderQty <= 0)
                 return std::numeric_limits<double>::quiet_NaN();
             double sign = (m_limitSide == "BUY") ? 1.0 : -1.0;
-            return sign * (price - entry) * (double)m_orderQty;
+            return sign * (price - entry) * (double)m_orderQty * Mult();
         };
         auto bracketLegPct = [&](double price, double entry) -> double {
             if (entry <= 0.0)
@@ -3971,7 +3976,7 @@ void ChartWindow::DrawOrderImpactBadge() {
         commPerShare = m_position.commission / std::abs(m_position.qty);
 
     auto imp = core::services::ComputeOrderImpact(posQty, avgCost, commPerShare,
-                                                   isBuy, (double)m_orderQty, fillPrice);
+                                                   isBuy, (double)m_orderQty, fillPrice, Mult());
     if (imp.kind == core::services::OrderImpactKind::Invalid) return;
 
     // ── Colour palette ─────────────────────────────────────────────────────
@@ -4047,9 +4052,11 @@ void ChartWindow::DrawOrderImpactBadge() {
     }
 
     if (isOpenOrAdd) {
-        double cost = fillPrice * (double)m_orderQty;
-        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f sh @ $%.*f  ·  cost ~~ $%s",
-                      kindStr, (double)m_orderQty, core::services::PriceDecimals(fillPrice, DisplayTick()), fillPrice,
+        double cost = fillPrice * (double)m_orderQty * Mult();
+        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f %s @ $%.*f  ·  %s ~~ $%s",
+                      kindStr, (double)m_orderQty, ui::QtyUnit(m_symbol),
+                      core::services::PriceDecimals(fillPrice, DisplayTick()), fillPrice,
+                      core::services::IsFuturesSymbol(m_symbol) ? "notional" : "cost",
                       core::services::FormatThousands(cost, 0).c_str());
     } else if (imp.kind == core::services::OrderImpactKind::FlipToShort ||
                imp.kind == core::services::OrderImpactKind::FlipToLong) {
@@ -4061,9 +4068,9 @@ void ChartWindow::DrawOrderImpactBadge() {
     } else {
         double pctPnL = 0.0;
         if (imp.closeQty > 0.0 && m_position.hasPosition && m_position.avgCost > 0.0)
-            pctPnL = (imp.closePnL / (m_position.avgCost * imp.closeQty)) * 100.0;
-        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f sh  ·  est. P&L %+.2f (%+.2f%%)",
-                      kindStr, imp.closeQty, imp.closePnL, pctPnL);
+            pctPnL = (imp.closePnL / (m_position.avgCost * imp.closeQty * Mult())) * 100.0;
+        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f %s  ·  est. P&L %+.2f (%+.2f%%)",
+                      kindStr, imp.closeQty, ui::QtyUnit(m_symbol), imp.closePnL, pctPnL);
     }
     ImGui::TextUnformatted(buf);
 
@@ -4071,7 +4078,7 @@ void ChartWindow::DrawOrderImpactBadge() {
     if (m_setupSettings.overlay && m_setup.valid && imp.isClosingPath) {
         auto stopImp = core::services::ComputeOrderImpact(posQty, avgCost, commPerShare,
                                                           !isBuy, (double)m_orderQty,
-                                                          m_setup.stop);
+                                                          m_setup.stop, Mult());
         if (stopImp.isClosingPath) {
             auto stp = core::services::PreviewStopTarget(imp, stopImp);
             if (stp.valid) {
@@ -4219,7 +4226,7 @@ void ChartWindow::DrawPositionStrip() {
     double comm   = m_position.commission;
     double unreal = m_position.unrealPnL;
     if (unreal == 0.0 && entry > 0.0)
-        unreal = (last - entry) * qty;
+        unreal = (last - entry) * qty * Mult();
     double net    = unreal - comm;
 
     float stripH = ImGui::GetTextLineHeightWithSpacing() * 2.0f

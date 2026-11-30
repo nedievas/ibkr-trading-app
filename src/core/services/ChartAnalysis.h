@@ -922,15 +922,19 @@ struct OrderImpact {
     bool            isClosingPath = false; // true for Reduce / Close / Flip — closePnL is meaningful
 };
 
-// posQty: signed (+ long, - short, 0 flat).  avgCost: always ≥ 0.
-// commissionPerShare: per-share commission attributable to this position.
-// orderQty: always positive (absolute shares in the order form).
+// posQty: signed (+ long, - short, 0 flat).  avgCost: always ≥ 0, per unit
+// of price (a future's points, not points x multiplier).
+// commissionPerShare: per-share (per-contract) commission of this position.
+// orderQty: always positive (absolute shares / contracts in the order form).
+// multiplier: dollars per point per unit - 1 for a stock, 50 for /ES.
 inline OrderImpact ComputeOrderImpact(double posQty, double avgCost,
                                       double commissionPerShare,
                                       bool   isBuy, double orderQty,
-                                      double fillPrice) {
+                                      double fillPrice,
+                                      double multiplier = 1.0) {
     OrderImpact r;
     if (orderQty <= 0.0 || fillPrice <= 0.0) return r;   // Invalid
+    if (!(multiplier > 0.0)) multiplier = 1.0;
 
     double absPos = std::abs(posQty);
 
@@ -960,7 +964,7 @@ inline OrderImpact ComputeOrderImpact(double posQty, double avgCost,
             double closeQty = std::min(orderQty, absPos);
             r.closeQty      = closeQty;
             r.isClosingPath = true;
-            r.closePnL      = (fillPrice - avgCost) * closeQty
+            r.closePnL      = (fillPrice - avgCost) * closeQty * multiplier
                               - commissionPerShare * closeQty;
             r.newPosQty     = posQty - closeQty;
             r.openQty       = orderQty - closeQty;
@@ -988,7 +992,7 @@ inline OrderImpact ComputeOrderImpact(double posQty, double avgCost,
         double closeQty = std::min(orderQty, absPos);
         r.closeQty      = closeQty;
         r.isClosingPath = true;
-        r.closePnL      = (avgCost - fillPrice) * closeQty
+        r.closePnL      = (avgCost - fillPrice) * closeQty * multiplier
                           - commissionPerShare * closeQty;
         r.newPosQty     = posQty + closeQty;
         r.openQty       = orderQty - closeQty;

@@ -885,7 +885,7 @@ void TradingWindow::DrawOrderBook() {
     // from mid when flat so the column is always informative.
     auto CalcPnl = [&](double price) -> double {
         if (m_positionQty != 0.0 && m_avgEntryPrice > 0.0)
-            return m_positionQty * (price - m_avgEntryPrice);
+            return m_positionQty * (price - m_avgEntryPrice) * Mult();
         return (m_midPrice > 0.0) ? price - m_midPrice : 0.0;
     };
 
@@ -1909,7 +1909,7 @@ void TradingWindow::DrawOrderEntry() {
     double qty    = std::atof(m_qtyBuf);
     double lmt    = std::atof(m_lmtBuf);
     double refP   = (showLmt && lmt > 0) ? lmt : m_midPrice;
-    double estVal = qty * refP;
+    double estVal = qty * refP * Mult();
 
     ImGui::PushStyleColor(ImGuiCol_Text, kDim);
     ImGui::Text("Est. value: $%.2f  |  %s  %s  %s",
@@ -2064,7 +2064,7 @@ void TradingWindow::DrawConfirmationPopup() {
         }
 
         double refP   = (m_typeIdx >= 1 && lmt > 0) ? lmt : m_midPrice;
-        double estVal = qty * refP;
+        double estVal = qty * refP * Mult();
         ImGui::Spacing();
         ImGui::Text("Est. value: $%.2f", estVal);
 
@@ -2404,7 +2404,7 @@ void TradingWindow::DrawOrderImpactBadge() {
     double commPerShare = 0.0;   // TradingWindow does not track commission
 
     auto imp = core::services::ComputeOrderImpact(posQty, avgCost, commPerShare,
-                                                   isBuy, qty, fillPrice);
+                                                   isBuy, qty, fillPrice, Mult());
     if (imp.kind == core::services::OrderImpactKind::Invalid) return;
 
     // ── Colour palette ─────────────────────────────────────────────────────
@@ -2479,9 +2479,11 @@ void TradingWindow::DrawOrderImpactBadge() {
     }
 
     if (isOpenOrAdd) {
-        double cost = fillPrice * qty;
-        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f sh @ $%.*f  ·  cost ~ $%s",
-                      kindStr, qty, core::services::PriceDecimals(fillPrice, DisplayTick()), fillPrice,
+        double cost = fillPrice * qty * Mult();
+        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f %s @ $%.*f  ·  %s ~ $%s",
+                      kindStr, qty, ui::QtyUnit(m_symbol),
+                      core::services::PriceDecimals(fillPrice, DisplayTick()), fillPrice,
+                      core::services::IsFuturesSymbol(m_symbol) ? "notional" : "cost",
                       core::services::FormatThousands(cost, 0).c_str());
     } else if (imp.kind == core::services::OrderImpactKind::FlipToShort ||
                imp.kind == core::services::OrderImpactKind::FlipToLong) {
@@ -2493,9 +2495,9 @@ void TradingWindow::DrawOrderImpactBadge() {
     } else {
         double pctPnL = 0.0;
         if (imp.closeQty > 0.0 && avgCost > 0.0)
-            pctPnL = (imp.closePnL / (avgCost * imp.closeQty)) * 100.0;
-        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f sh  ·  est. PnL %+.2f (%+.2f%%)",
-                      kindStr, imp.closeQty, imp.closePnL, pctPnL);
+            pctPnL = (imp.closePnL / (avgCost * imp.closeQty * Mult())) * 100.0;
+        std::snprintf(buf, sizeof(buf), "  %s  ·  %.0f %s  ·  est. PnL %+.2f (%+.2f%%)",
+                      kindStr, imp.closeQty, ui::QtyUnit(m_symbol), imp.closePnL, pctPnL);
     }
     ImGui::TextUnformatted(buf);
 

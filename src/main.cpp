@@ -6282,7 +6282,8 @@ static void WireIBCallbacks() {
                         m.contractMonth, m.expiry, m.localSymbol, m.tradingClass, m.conId,
                         m.minTick,
                         core::services::PickMarketRuleId(m.marketRuleIds, m.validExchanges,
-                                                         m.exchange)});
+                                                         m.exchange),
+                        std::atof(m.multiplier.c_str())});
                 return;
             }
             // Per-expiry option strike enumeration (reqId 21003). The message

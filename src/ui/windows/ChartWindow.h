@@ -333,6 +333,8 @@ private:
     double DisplayTick() const {
         return ui::FuturesTickAt(m_symbol, m_closes.empty() ? 0.0 : m_closes.back());
     }
+    // Dollars per point per unit: a future's contract size, 1 for a stock.
+    double Mult() const { return ui::ContractMultiplier(m_symbol); }
     // An order price picked on the chart, on the contract's grid: a future's
     // tick, else a cent ($0.0001 under $1).
     double SnapPrice(double v) const;
