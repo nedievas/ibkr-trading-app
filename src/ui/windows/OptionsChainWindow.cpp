@@ -123,7 +123,13 @@ void OptionsChainWindow::SetSymbol(const std::string& sym, const std::string& se
     // A new underlying invalidates everything downstream, including every live
     // option subscription — leaving them running would leak market-data lines.
     CancelAll();
+    // The staged order belongs to the old underlying: its legs' strikes and
+    // conIds mean nothing for the new one, so the cart (and a confirm popup
+    // left open) goes with it. A Roll / Close stages its legs after this.
+    m_legs.clear();
     m_ticketActive = false;
+    m_showConfirm  = false;
+    m_pendingChildren.clear();
     m_meta = core::OptionChainMeta{};
     m_meta.symbol      = sym;
     m_underlyingConId  = 0;

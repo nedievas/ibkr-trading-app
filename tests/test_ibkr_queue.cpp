@@ -774,3 +774,33 @@ TEST_CASE("MsgMarketRule fires onMarketRule with the steps", "[queue][market-rul
     client.ProcessMessages();   // dropped
     CHECK(gotId == 67);
 }
+
+TEST_CASE("PlaceOrder refuses a future with no known month", "[queue][futures]") {
+    TestableIBKRClient client;
+    int code = 0, reqId = 0;
+    std::string msg;
+    client.onError = [&](int id, int c, const std::string& m) { reqId = id; code = c; msg = m; };
+
+    core::Order o;
+    o.orderId  = 42;
+    o.symbol   = "/ES";
+    o.side     = core::OrderSide::Buy;
+    o.type     = core::OrderType::Limit;
+    o.quantity = 1;
+    o.limitPrice = 6000.25;
+    client.PlaceOrder(o);           // no futuresMonthFor: the month is unknown
+    client.ProcessMessages();
+    CHECK(reqId == 42);
+    CHECK(code == 201);
+    CHECK(msg.find("/ES") != std::string::npos);
+
+    // With a default month, or a month in the symbol, it goes to the send queue.
+    code = 0;
+    client.futuresMonthFor = [](const std::string&) { return std::string("202612"); };
+    client.PlaceOrder(o);
+    o.symbol = "/NQ 202703";
+    client.futuresMonthFor = nullptr;
+    client.PlaceOrder(o);
+    client.ProcessMessages();
+    CHECK(code == 0);
+}

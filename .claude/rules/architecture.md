@@ -405,6 +405,8 @@ public:
 `IBKRClient::PlaceOrder(const core::Order& order)` — takes a fully-populated `core::Order` struct.  
 The old 9-parameter string-based overload is **gone**. All call sites (TradingWindow, ChartWindow, modify-order) build a `core::Order` and call this.
 
+The contract is built on the caller's thread, before the order is queued for the send thread: a set `spec` → `MakeContractFromSpec`; an empty spec with a futures symbol → `MakeFuturesContract` on the symbol's month or `futuresMonthFor`'s default (no month known → not sent, a code-201 `MsgError` rejects it); otherwise a stock. A FUT ignores `o.exchange` ("SMART" from the chart / Order Book) and stays on its exchange.
+
 `core::OrderType` enum (13 values):
 ```
 Market, Limit, Stop, StopLimit,   // basic

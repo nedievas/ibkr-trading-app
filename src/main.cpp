@@ -4426,7 +4426,11 @@ static void CreateTradingWindows() {
     g_OrdersWindow->OnRequestQuote = [](const core::ContractSpec& spec) {
         if (!g_IBClient || !g_IBClient->IsConnected()) return;
         g_IBClient->CancelMarketData(ui::OrdersWindow::kQuoteReqId);
-        g_IBClient->ReqMarketDataSpec(ui::OrdersWindow::kQuoteReqId, spec, "");
+        // A futures order carries no spec; quote it as the future, not a stock.
+        if (spec.secType == "STK" && core::services::IsFuturesSymbol(spec.symbol))
+            g_IBClient->ReqMarketData(ui::OrdersWindow::kQuoteReqId, spec.symbol, "");
+        else
+            g_IBClient->ReqMarketDataSpec(ui::OrdersWindow::kQuoteReqId, spec, "");
     };
     // Combo (BAG) orders: subscribe one line per leg (reqId kLegQuoteBase+i);
     // OrdersWindow synthesizes the combo net from the legs.

@@ -3472,7 +3472,39 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   `Windows.h`'s `max` macro): the app target defines `NOMINMAX`, the test
   target didn't. `MarketRule.h` now writes `(std::max)(...)`, and `tests-ibkr`
   defines `NOMINMAX` on MSVC like the app. No behaviour change; 1.7.3's
-  futures ticks ship in this build. 589/589 pass, Linux build clean.
+  futures ticks ship in this build. 589/589 pass, Linux build clean. Verified
+  live (2026-11-30).
+
+- [x] (unplanned, 2026-11-30) — **A futures order went to IB as a stock and
+  filled (1.7.5)**. Live (paper): a chart on `/ES` placed an order that
+  filled as **ES the stock** (Eversource). Chart and Order Book orders carry
+  no contract spec, and `IBKRClient::PlaceOrder` built every spec-less order
+  with `MakeStockContract(o.symbol)` - STK on SMART with symbol "/ES ...",
+  which IB matched to the ES stock. Part F-3's order half.
+  - `PlaceOrder` now builds the contract on the caller's thread (it reads
+    `futuresMonthFor`, UI state): a futures symbol is a FUT on its exchange
+    and month (the symbol's month, else the 1.7.2 default by volume). With no
+    month known the order is **not sent**: a `MsgError` code 201 ("Not sent:
+    the contract month of /ES isn't known yet ...") goes through the normal
+    reject path (Rejected row, toast). No quarterly guess for an order.
+  - A FUT keeps its own exchange: the chart / Order Book stamp
+    `exchange = "SMART"`, which is now applied to non-futures only.
+  - The `[placeOrder]` log line shows the symbol and month.
+  - The Orders price ladder quotes a futures order as the future (it built a
+    STK spec from the symbol).
+  Not done yet (rest of F-3): order impact, position strip, P/L previews and
+  bracket P/L don't multiply by the contract size (/ES $50 a point); F-4
+  Portfolio. The ES stock position from the test has to be closed by hand.
+  **Same version, user report (screenshot):** staging legs in the Options
+  Chain (e.g. SPY 727/729/733/735) and then loading another underlying left
+  the legs in the cart, hidden while the new chain loaded, and the Analysis
+  graph still showed them under the new symbol; adding a leg then showed the
+  old strikes labelled with the new symbol (SPCX 727.00). `SetSymbol` reset
+  the ticket flag but never cleared `m_legs`; it now clears the legs, a confirm
+  popup left open and its staged TP / SL. A Roll / Close still stages its legs
+  after the switch.
+  `[queue][futures]` case; 590/590 pass, Linux build clean. Not yet
+  live-tested.
 
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle

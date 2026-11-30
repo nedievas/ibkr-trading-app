@@ -61,6 +61,7 @@ Test names must be ASCII: `catch_discover_tests` + ctest on Windows mangle a non
 - **News bulletins** (`[bulletin]`) - `MsgNewsBulletin` fires `onNewsBulletin` with its fields; a null callback drops it
 - **What-if dispatch** (`[whatif]`) — `MsgWhatIf` fires `onWhatIf` with the result; a null callback drops it
 - **Market rule** (`[queue][market-rule]`) — `MsgMarketRule` fires `onMarketRule` with the steps; a null callback drops it
+- **Futures orders** (`[queue][futures]`) — `PlaceOrder` on `/ES` with no month known fires `onError` 201 for the order id; with `futuresMonthFor` set, or a month in the symbol, nothing is refused
 - **Contract details end** (`[queue][futures]`) — `MsgContractDetailsEnd` fires `onContractDetailsEnd` after the details; a null callback drops it
 - **Options chain dispatch** (`[options]`) — `MsgSecDefOptParams`, `MsgSecDefOptParamsEnd`, `MsgTickOptionComputation`, `MsgTickGeneric` each fire their callback with correct values; null-callback safety; verified non-vacuous by mutation (removing the MsgTickGeneric dispatch branch fails the suite)
 

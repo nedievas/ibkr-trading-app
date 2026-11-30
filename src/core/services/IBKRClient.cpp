@@ -570,13 +570,35 @@ void IBKRClient::PlaceOrder(const ::core::Order& o) {
         std::fprintf(stderr, "[placeOrder %d] not sent - not this client's order\n", o.orderId);
         return;
     }
-    // Capture order by value so the UI thread can mutate o after this call returns.
-    PostSend([o, this]() {
-        // Empty secType == legacy plain-stock order: keep the exact old path so
-        // every existing call site (stock/bracket/OCA/trail) is unchanged.
-        // A populated spec routes options / futures / indexes correctly.
-        Contract c = o.spec.secType.empty() ? MakeStockContract(o.symbol)
-                                            : MakeContractFromSpec(o.spec);
+    // The contract is built here, on the caller's (UI) thread: a future's
+    // default month comes from futuresMonthFor, which reads UI state.
+    // Empty secType == plain order from a chart / Order Book: a futures symbol
+    // ("/ES", "/ES 202612") is a FUT on its exchange and month - never a stock,
+    // or IB matches "/ES" to the ES stock - else the old stock path.
+    // A populated spec routes options / combos / indexes as before.
+    Contract c;
+    if (!o.spec.secType.empty()) {
+        c = MakeContractFromSpec(o.spec);
+    } else if (IsFuturesSymbol(o.symbol)) {
+        std::string base, month;
+        ParseFuturesSymbol(o.symbol, base, month);
+        if (month.empty() && futuresMonthFor) month = futuresMonthFor(base);
+        if (month.empty()) {
+            // No quarterly guess for an order: it could be the wrong contract.
+            std::fprintf(stderr, "[placeOrder %d] not sent - no contract month for %s\n",
+                         o.orderId, o.symbol.c_str());
+            Push(MsgError{o.orderId, 201,
+                          "Not sent: the contract month of " + o.symbol +
+                          " isn't known yet. Pick a month on the chart or try again."});
+            return;
+        }
+        c = MakeFuturesContract(FormatFuturesSymbol(base, month));
+    } else {
+        c = MakeStockContract(o.symbol);
+    }
+    // Capture order and contract by value so the UI thread can mutate o after
+    // this call returns.
+    PostSend([o, c, this]() mutable {
         ::Order ibOrder;
         ibOrder.action        = ::core::OrderSideStr(o.side);
         ibOrder.totalQuantity = DecimalFunctions::doubleToDecimal(o.quantity);
@@ -654,7 +676,9 @@ void IBKRClient::PlaceOrder(const ::core::Order& o) {
         if (!o.account.empty())
             ibOrder.account = o.account;
 
-        if (!o.exchange.empty())
+        // A future stays on its own exchange (CME, COMEX...): the chart and
+        // Order Book stamp "SMART", which is for stocks.
+        if (!o.exchange.empty() && c.secType != "FUT")
             c.exchange = o.exchange;
 
         if (o.parentId != 0)
@@ -677,9 +701,10 @@ void IBKRClient::PlaceOrder(const ::core::Order& o) {
         }
 
         std::fprintf(stderr,
-            "[placeOrder %d] secType=%s type=%s side=%s qty=%.0f lmt=%.2f "
+            "[placeOrder %d] %s %s secType=%s type=%s side=%s qty=%.0f lmt=%.2f "
             "legs=%zu nonGuar=%d transmit=%d exch=%s\n",
-            o.orderId, c.secType.c_str(), ibOrder.orderType.c_str(),
+            o.orderId, c.symbol.c_str(), c.lastTradeDateOrContractMonth.c_str(),
+            c.secType.c_str(), ibOrder.orderType.c_str(),
             ibOrder.action.c_str(),
             DecimalFunctions::decimalToDouble(ibOrder.totalQuantity),
             (ibOrder.lmtPrice == UNSET_DOUBLE ? 0.0 : ibOrder.lmtPrice),
