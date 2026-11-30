@@ -1179,12 +1179,17 @@ void IBKRClient::updatePortfolio(const Contract& contract, Decimal position,
     pos.exchange      = contract.exchange;
     pos.currency      = contract.currency;
     pos.conId         = contract.conId;
-    if (contract.secType == "OPT") {
-        pos.strike      = contract.strike;
-        pos.right       = contract.right;
-        pos.expiry      = contract.lastTradeDateOrContractMonth;
-        pos.multiplier  = contract.multiplier;
-        pos.localSymbol = contract.localSymbol;
+    // Options, futures and futures options carry their expiry, size and
+    // local symbol (a future's "ESZ6" names its month; see FuturesContractSymbol).
+    if (contract.secType == "OPT" || contract.secType == "FOP" || contract.secType == "FUT") {
+        if (contract.secType != "FUT") {
+            pos.strike = contract.strike;
+            pos.right  = contract.right;
+        }
+        pos.expiry       = contract.lastTradeDateOrContractMonth;
+        pos.multiplier   = contract.multiplier;
+        pos.localSymbol  = contract.localSymbol;
+        pos.tradingClass = contract.tradingClass;
     }
     pos.quantity      = DecimalFunctions::decimalToDouble(position);
     pos.avgCost       = averageCost;
@@ -1214,12 +1219,17 @@ void IBKRClient::position(const std::string& account,
     p.exchange   = contract.exchange;
     p.currency   = contract.currency;
     p.conId      = contract.conId;
-    if (contract.secType == "OPT") {
-        p.strike      = contract.strike;
-        p.right       = contract.right;
-        p.expiry      = contract.lastTradeDateOrContractMonth;
-        p.multiplier  = contract.multiplier;
-        p.localSymbol = contract.localSymbol;
+    // Options, futures and futures options carry their expiry, size and
+    // local symbol (a future's "ESZ6" names its month; see FuturesContractSymbol).
+    if (contract.secType == "OPT" || contract.secType == "FOP" || contract.secType == "FUT") {
+        if (contract.secType != "FUT") {
+            p.strike = contract.strike;
+            p.right  = contract.right;
+        }
+        p.expiry       = contract.lastTradeDateOrContractMonth;
+        p.multiplier   = contract.multiplier;
+        p.localSymbol  = contract.localSymbol;
+        p.tradingClass = contract.tradingClass;
     }
     p.quantity   = DecimalFunctions::decimalToDouble(pos);
     p.avgCost    = avgCost;
@@ -1313,6 +1323,12 @@ void IBKRClient::execDetails(int reqId, const Contract& contract,
     fill.execId    = execution.execId;
     fill.account   = execution.acctNumber;
     fill.symbol    = contract.symbol;
+    if (contract.secType == "FUT") {   // "/ES 202612", like positions and orders
+        const std::string app = FuturesContractSymbol(contract.symbol, contract.localSymbol,
+                                                      contract.tradingClass,
+                                                      contract.lastTradeDateOrContractMonth);
+        if (!app.empty()) fill.symbol = app;
+    }
     fill.side      = (execution.side == "BOT") ? ::core::OrderSide::Buy
                                                 : ::core::OrderSide::Sell;
     fill.quantity  = DecimalFunctions::decimalToDouble(execution.shares);
@@ -1477,6 +1493,16 @@ void IBKRClient::openOrder(OrderId orderId, const Contract& c,
     order.exchange = c.exchange;
     order.transmit = o.transmit;
 
+    // A future is named the way the app names it ("/ES 202612", not IB's
+    // "ES" - which is a stock ticker), and keeps its conId and exchange so a
+    // modify rebuilds exactly this contract.
+    if (c.secType == "FUT") {
+        const std::string app = FuturesContractSymbol(c.symbol, c.localSymbol,
+                                                      c.tradingClass,
+                                                      c.lastTradeDateOrContractMonth);
+        if (!app.empty()) order.symbol = app;
+    }
+
     // Contract spec so the blotter can label options / combos instead of showing
     // the bare underlying as if it were a stock. Empty secType keeps stock rows
     // unchanged (OptionDisplayLabel returns the plain symbol).
@@ -1487,6 +1513,11 @@ void IBKRClient::openOrder(OrderId orderId, const Contract& c,
         order.spec.right  = c.right;
         order.spec.lastTradeDateOrContractMonth = c.lastTradeDateOrContractMonth;
         order.spec.multiplier = c.multiplier;
+        if (c.secType == "FUT") {
+            order.spec.conId        = c.conId;
+            order.spec.exchange     = c.exchange;
+            order.spec.tradingClass = c.tradingClass;
+        }
         // IB's own combo description ("received in open order ... for all
         // combos"); the blotter shows it verbatim for BAG rows.
         order.spec.comboLegsDescrip = c.comboLegsDescrip;

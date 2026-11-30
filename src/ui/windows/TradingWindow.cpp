@@ -199,8 +199,11 @@ void TradingWindow::OnOpenOrder(const core::Order& order) {
     // The DOM blotter shows stock orders for the symbol this window streams.
     // Option / combo legs (secType OPT / BAG) belong to the Orders / Options
     // Chain windows, not the stock ladder.
-    if (order.symbol != m_symbol) return;
-    if (!(order.spec.secType.empty() || order.spec.secType == "STK")) return;
+    // A future matches by contract: "/ES" is "/ES 202612" when that month is
+    // the active one, and IB's order for it is named "/ES 202612" too.
+    if (ui::FuturesKey(order.symbol) != ui::FuturesKey(m_symbol)) return;
+    if (!(order.spec.secType.empty() || order.spec.secType == "STK" ||
+          order.spec.secType == "FUT")) return;
 
     auto isTerminal = [](core::OrderStatus s) {
         return s == core::OrderStatus::Filled ||
@@ -2542,11 +2545,11 @@ void TradingWindow::DrawUnguardedStrip() {
 
     char msg[160];
     std::snprintf(msg, sizeof(msg),
-                  "WARNING  %s %s %.0f sh @ $%.*f - no protective stop. "
+                  "WARNING  %s %s %.0f %s @ $%.*f - no protective stop. "
                   "Suggested $%.*f (-%.2f%%).",
                   m_symbol,
                   isLong ? "long" : "short",
-                  absQty,
+                  absQty, ui::QtyUnit(m_symbol),
                   core::services::PriceDecimals(m_unguarded.avgCost, DisplayTick()), m_unguarded.avgCost,
                   core::services::PriceDecimals(m_unguarded.stopTrig, DisplayTick()), m_unguarded.stopTrig,
                   m_unguarded.pctRisk);

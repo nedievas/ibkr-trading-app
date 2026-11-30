@@ -3526,8 +3526,40 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   Not changed: a futures position doesn't reach the chart / Order Book yet -
   IB reports it as "ES" with the average cost per contract, not "/ES 202612"
   in points (F-4); Replay and the setup suggestions are stock-only.
-  `[order-impact][futures]` case; 591/591 pass, Linux build clean. Not yet
-  live-tested.
+  `[order-impact][futures]` case; 591/591 pass, Linux build clean. Verified
+  live (2026-11-30).
+
+- [x] (unplanned, 2026-11-30) — **Futures positions and orders under the
+  app's name; Portfolio values with the contract size (1.7.7)**. Part F-4 of
+  `.claude/plans/futures-options.md`. IB names a future by its root ("ES",
+  which is also a stock ticker; micro silver is "SI") and reports its average
+  cost per contract. So a futures position showed as "ES" with a per-contract
+  cost, a click on it sent the ES stock to the group, and it never matched a
+  chart or Order Book on `/ES`.
+  - **Pure `FuturesContractSymbol`** (IBKRUtils.h): "/ES 202612" from IB's
+    local symbol (`ESZ6`; `SILH7` -> `/SIL 202703`), else the trading class
+    (a known root) or IB's symbol with the month from the last trade date.
+  - **IBKRClient**: positions (`position` / `updatePortfolio`) of FUT and FOP
+    keep expiry, multiplier, local symbol and the new `Position::tradingClass`;
+    an open order and a fill of a FUT are named "/ES 202612", and the order
+    keeps its conId, exchange and trading class, so a modify rebuilds that
+    exact contract.
+  - **Portfolio**: a FUT row is labelled "/ES 202612" and a click sends that
+    to the group; `PositionMultiplier` covers FUT / FOP, so value and
+    unrealized P&L are points x size; `AvgCostPerUnit` shows the cost in points
+    (no default size: unknown stays as IB sent it); the once-a-second price
+    from `pnlSingle` now covers futures too.
+  - **Chart / Order Book**: `SymbolLevelPosition` (main.cpp) keeps a future in
+    `g_positions` as "/ES 202612" with its cost in points. `ui::FuturesKey`
+    turns a window's "/ES" into its active month, so the position strip, the
+    Order Book position, working-order lines on the chart, the Order Book's
+    open orders (which now accept FUT orders), the unguarded-stop warning and
+    commissions all match. The suggested stop is snapped to the future's tick,
+    away from the position.
+  Not changed: futures options (Part FO). The Portfolio's gross position value
+  counts a future's notional.
+  `[futures]` cases (2); 593/593 pass, Linux build clean. Not yet
+  live-tested (needs an account with a futures position).
 
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle

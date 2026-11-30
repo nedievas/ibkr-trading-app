@@ -4142,11 +4142,11 @@ void ChartWindow::DrawUnguardedStrip() {
 
     char msg[160];
     std::snprintf(msg, sizeof(msg),
-                  "WARNING  %s %s %.0f sh @ $%.*f - no protective stop. "
+                  "WARNING  %s %s %.0f %s @ $%.*f - no protective stop. "
                   "Suggested stop $%.*f (-%.2f%%).",
                   m_symbol,
                   isLong ? "long" : "short",
-                  absQty,
+                  absQty, ui::QtyUnit(m_symbol),
                   core::services::PriceDecimals(m_unguarded.avgCost, DisplayTick()), m_unguarded.avgCost,
                   core::services::PriceDecimals(m_unguarded.stopTrig, DisplayTick()), m_unguarded.stopTrig,
                   m_unguarded.pctRisk);

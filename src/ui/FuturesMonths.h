@@ -80,6 +80,18 @@ inline double FuturesTickAt(const std::string& symbol, double price) {
     return fm->minTick > 0.0 ? fm->minTick : 0.0;
 }
 
+// The contract a symbol stands for, to match positions and orders to a window:
+// a bare "/ES" is "/ES <its active month>", "SILH7" is "/SIL 202703", anything
+// that isn't a future is returned as is.
+inline std::string FuturesKey(const std::string& sym) {
+    using namespace core::services;
+    if (!IsFuturesSymbol(sym)) return sym;
+    std::string root, month;
+    ParseFuturesSymbol(sym, root, month);
+    if (month.empty()) month = ActiveFuturesMonth(root);
+    return FormatFuturesSymbol(root, month);
+}
+
 // Dollars per point per unit: a future's contract size (/ES 50, /SIL 1000),
 // 1 for anything else or while IB's details aren't in.
 inline double ContractMultiplier(const std::string& symbol) {

@@ -59,7 +59,7 @@ Tasks:
 - **F-3 — orders (done, 1.7.5-1.7.6; positions in F-4).** Chart and Order Book orders on a future carry a FUT spec
   (root, month, exchange, multiplier). Order impact, position strip, P&L
   previews and bracket P&L multiply by the contract size.
-- **F-4 — Portfolio.** FUT positions: value and P&L with the multiplier, live
+- **F-4 — Portfolio (done, 1.7.7).** FUT positions: value and P&L with the multiplier, live
   price from `pnlSingle` (stocks and options only today), avg cost per unit.
 
 Live checks for Part F: `/SIL`, `SILH7`, `/GC`, `/CL`, `/ZN`, `/YM` chart and

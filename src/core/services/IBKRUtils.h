@@ -297,6 +297,38 @@ inline std::string FuturesFrontMonth(int ahead = 0) {
     return QuarterlyContractMonth(utc->tm_year + 1900, utc->tm_mon + 1, utc->tm_mday, ahead);
 }
 
+// The app's name for a futures contract IB reports (a position, an open
+// order, a fill): "/ES 202612" for symbol ES, local symbol ESZ6. The local
+// symbol carries the app's root even where IB's symbol differs (micro silver
+// is symbol SI, local SILH7 -> "/SIL 202703"); without it the trading class
+// (when it is a known root), then IB's symbol, with the month from the last
+// trade date. Empty when neither gives a month.
+inline std::string FuturesContractSymbol(const std::string& symbol,
+                                         const std::string& localSymbol,
+                                         const std::string& tradingClass,
+                                         const std::string& lastTradeDate,
+                                         int nowYear, int nowMonth) {
+    std::string root, month;
+    if (!localSymbol.empty() &&
+        ParseFuturesLocalSymbol(localSymbol, nowYear, nowMonth, root, month))
+        return FormatFuturesSymbol(root, month);
+    if (lastTradeDate.size() < 6) return {};
+    root = (!tradingClass.empty() && tradingClass != symbol && IsFuturesBaseSymbol(tradingClass))
+               ? tradingClass : symbol;
+    if (root.empty()) return {};
+    return FormatFuturesSymbol(root, lastTradeDate.substr(0, 6));
+}
+
+inline std::string FuturesContractSymbol(const std::string& symbol,
+                                         const std::string& localSymbol,
+                                         const std::string& tradingClass,
+                                         const std::string& lastTradeDate) {
+    const std::time_t now = std::time(nullptr);
+    const std::tm* t = std::gmtime(&now);
+    return FuturesContractSymbol(symbol, localSymbol, tradingClass, lastTradeDate,
+                                 t ? t->tm_year + 1900 : 2026, t ? t->tm_mon + 1 : 1);
+}
+
 // ── Listed futures months ───────────────────────────────────────────────────
 // One month of a futures product, from IB's contract details for the root.
 struct FuturesMonth {

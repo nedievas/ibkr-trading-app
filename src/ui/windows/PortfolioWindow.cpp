@@ -2,6 +2,7 @@
 #include "core/services/NumberFormat.h"
 #include "core/services/state-io.h"
 #include "core/services/OptionStrategy.h"
+#include "core/services/IBKRUtils.h"
 #include "core/models/MarketData.h"        // BarSession (after-hours guard)
 #include "core/models/WindowGroup.h"
 #include "PortfolioWindow.h"
@@ -247,7 +248,9 @@ void PortfolioWindow::OnPnL(double daily, double unrealized, double realized)
 // multiplier), so a market value must carry the same multiplier. Stocks: 1.
 static double PositionMultiplier(const core::Position& p)
 {
-    if (p.assetClass == "OPT" && !p.multiplier.empty()) {
+    // Futures (/ES 50 a point) and futures options alike.
+    if ((p.assetClass == "OPT" || p.assetClass == "FUT" || p.assetClass == "FOP") &&
+        !p.multiplier.empty()) {
         const double m = std::atof(p.multiplier.c_str());
         if (m > 0.0) return m;
     }
@@ -263,9 +266,9 @@ void PortfolioWindow::OnPnLSingle(long conId, double daily, double value)
         // IB re-sends a position's price only every few minutes
         // (updatePortfolio); this feed carries its market value about once a
         // second, so price, value and unrealized P&L follow it.
-        // Stocks and options only: a future's value carries a multiplier this
-        // window doesn't know.
-        const bool   priced = p.assetClass == "STK" || p.assetClass == "OPT";
+        // A future's / futures option's value is points x multiplier.
+        const bool   priced = p.assetClass == "STK" || p.assetClass == "OPT" ||
+                              p.assetClass == "FUT" || p.assetClass == "FOP";
         const double sized  = p.quantity * PositionMultiplier(p);
         if (priced && std::isfinite(value) && std::abs(value) < 1e15 &&
             std::abs(sized) > 1e-9 && value / sized > 0.0) {
@@ -1296,6 +1299,13 @@ void PortfolioWindow::DrawPositionRow(int i)
             std::string osi = core::OptionLabelFromLocalSymbol(p.localSymbol);
             if (!osi.empty()) lbl = osi;
         }
+        // A future is shown, and sent to the group, the way the app names it
+        // ("/ES 202612"): IB's "ES" is a stock ticker.
+        const std::string futSym = p.assetClass == "FUT"
+            ? core::services::FuturesContractSymbol(p.symbol, p.localSymbol,
+                                                    p.tradingClass, p.expiry)
+            : std::string();
+        if (!futSym.empty()) lbl = futSym;
         char selId[80];
         std::snprintf(selId, sizeof(selId), "%s###possel%d", lbl.c_str(), i);
         if (ImGui::Selectable(selId, sel,
@@ -1309,7 +1319,8 @@ void PortfolioWindow::DrawPositionRow(int i)
                 m_selectedPos = i;
                 // Broadcast the underlying to the group so the chart / DOM / replay
                 // windows load it (they trade the stock, not the option leg).
-                if (OnBroadcastSymbol && !p.symbol.empty()) OnBroadcastSymbol(p.symbol);
+                if (OnBroadcastSymbol && !p.symbol.empty())
+                    OnBroadcastSymbol(futSym.empty() ? p.symbol : futSym);
             }
         }
         ImGui::PopStyleColor();

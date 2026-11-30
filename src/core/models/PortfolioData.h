@@ -55,7 +55,8 @@ struct Position {
     std::string right;               // "C" / "P"
     std::string expiry;              // YYYYMMDD
     std::string multiplier;          // e.g. "100"
-    std::string localSymbol;         // IB OSI-style local symbol
+    std::string localSymbol;         // IB OSI-style local symbol (a future's: "ESZ6")
+    std::string tradingClass;        // OPT / FUT / FOP
 
     long conId           = 0;        // IB contract ID — required for reqPnLSingle
 

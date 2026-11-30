@@ -533,3 +533,16 @@ TEST_CASE("NextRotatingId skips ids still in use and wraps", "[ibkr_utils][reqid
     next = 7;
     CHECK(NextRotatingId(next, 100, 102, none) == 100);
 }
+
+TEST_CASE("FuturesContractSymbol: IB's future under the app's name", "[futures]") {
+    using core::services::FuturesContractSymbol;
+    // From the local symbol (November 2026).
+    CHECK(FuturesContractSymbol("ES", "ESZ6", "ES", "20261218", 2026, 11) == "/ES 202612");
+    // Micro silver: IB's symbol is SI, the local symbol says SIL.
+    CHECK(FuturesContractSymbol("SI", "SILH7", "SIL", "20270326", 2026, 11) == "/SIL 202703");
+    // No local symbol: the trading class when it is a known root, else IB's
+    // symbol, with the month from the last trade date.
+    CHECK(FuturesContractSymbol("SI", "", "SIL", "20270326", 2026, 11) == "/SIL 202703");
+    CHECK(FuturesContractSymbol("CL", "", "", "20261218", 2026, 11) == "/CL 202612");
+    CHECK(FuturesContractSymbol("CL", "", "", "", 2026, 11).empty());
+}

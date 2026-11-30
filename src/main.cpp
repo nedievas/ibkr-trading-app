@@ -348,6 +348,20 @@ static std::unordered_map<std::string, core::Position> g_positions;
 static bool IsSymbolLevelPosition(const core::Position& p) {
     return p.assetClass != "OPT" && p.assetClass != "FOP" && p.assetClass != "BAG";
 }
+// A position as g_positions keeps it: a future under the app's name ("/ES
+// 202612" - IB's "ES" is a stock ticker) with its average cost in points, the
+// unit of the chart's and Order Book's prices (IB reports it per contract).
+static core::Position SymbolLevelPosition(const core::Position& pos) {
+    core::Position p = pos;
+    if (pos.assetClass == "FUT") {
+        const std::string app = core::services::FuturesContractSymbol(
+            pos.symbol, pos.localSymbol, pos.tradingClass, pos.expiry);
+        if (!app.empty()) p.symbol = app;
+        const double mult = std::atof(pos.multiplier.c_str());
+        if (mult > 0.0) p.avgCost = pos.avgCost / mult;
+    }
+    return p;
+}
 static std::unordered_map<std::string, double>          g_symbolCommissions;
 // execIds already processed this session: reqExecutions replays today's fills on
 // every (re)connect and each must be counted once.
@@ -464,10 +478,10 @@ static bool IsTerminalOrderStatus(core::OrderStatus s) {
 // Push pending order lines for a specific chart window (matched by symbol)
 static void UpdateChartPendingOrders(ui::ChartWindow* win) {
     if (!win) return;
-    const std::string sym = win->getSymbol();
+    const std::string sym = ui::FuturesKey(win->getSymbol());
     std::vector<ui::ChartWindow::PendingOrderLine> lines;
     for (const auto& [id, o] : g_liveOrders) {
-        if (o.symbol != sym) continue;
+        if (ui::FuturesKey(o.symbol) != sym) continue;
         if (IsTerminalOrderStatus(o.status)) continue;
         ui::ChartWindow::PendingOrderLine ln;
         ln.orderId    = id;
@@ -553,7 +567,7 @@ static void UpdateChartPosition(ui::ChartWindow* win) {
     if (!win) return;
     const std::string sym = win->getSymbol();
     ui::ChartWindow::PositionInfo info;
-    auto it = g_positions.find(sym);
+    auto it = g_positions.find(ui::FuturesKey(sym));
     if (it != g_positions.end() && std::abs(it->second.quantity) > 1e-9) {
         info.hasPosition = true;
         info.qty         = it->second.quantity;
@@ -561,7 +575,7 @@ static void UpdateChartPosition(ui::ChartWindow* win) {
         info.lastPrice   = it->second.marketPrice;
         info.unrealPnL   = it->second.unrealizedPnL;
         info.dailyPnL    = it->second.dailyPnL;
-        auto cit = g_symbolCommissions.find(sym);
+        auto cit = g_symbolCommissions.find(ui::FuturesKey(sym));
         info.commission  = (cit != g_symbolCommissions.end()) ? cit->second : 0.0;
     }
     win->SetPosition(info);
@@ -978,7 +992,10 @@ static void RecomputeUnguardedPositions() {
         bool hasStop = false;
         const std::string& acct = pos.account.empty() ? g_selectedAccount : pos.account;
         for (const auto& [oid, ord] : g_liveOrders) {
-            if (core::services::OrderProtectsPosition(ord, sym, needSide, acct)) {
+            // "/ES" protects "/ES 202612" when that is the active month.
+            core::Order keyed = ord;
+            keyed.symbol = ui::FuturesKey(ord.symbol);
+            if (core::services::OrderProtectsPosition(keyed, sym, needSide, acct)) {
                 hasStop = true;
                 break;
             }
@@ -1034,7 +1051,7 @@ static void EnsurePnLSingle(const core::Position& pos) {
     const int rid = AllocPnLSingleReqId();
     if (rid == 0) return;
     g_pnlSingleConIds[pos.conId] = rid;
-    g_pnlReqIdToSymbol[rid]      = pos.symbol;
+    g_pnlReqIdToSymbol[rid]      = SymbolLevelPosition(pos).symbol;
     g_pnlReqIdToConId[rid]       = pos.conId;
     g_IBClient->ReqPnLSingle(rid, g_selectedAccount, "", static_cast<int>(pos.conId));
 }
@@ -1091,6 +1108,14 @@ static void PushUnguardedHintsToWindows() {
         h.stopTrig = stop.stop;
         h.stopLmt  = stop.stopLmt;
         h.pctRisk  = stop.pctRisk;
+        // A future's stop goes on its own tick (/ES 0.25), past the level:
+        // down for a long, up for a short.
+        if (ui::FuturesTickAt(sym, h.stopTrig) > 0.0) {
+            const int dir = isLong ? -1 : 1;
+            h.stopTrig = ui::SnapFuturesPrice(sym, h.stopTrig, dir);
+            h.stopLmt  = ui::SnapFuturesPrice(sym, h.stopLmt, dir);
+            if (avgCost > 0.0) h.pctRisk = std::abs(avgCost - h.stopTrig) / avgCost * 100.0;
+        }
         return h;
     };
 
@@ -1099,14 +1124,15 @@ static void PushUnguardedHintsToWindows() {
     std::unordered_map<std::string, ui::ChartWindow*> symToChart;
     for (auto& ce : g_chartEntries) {
         if (!ce.win || !ce.win->open()) continue;   // a closed chart no longer updates
-        const std::string s = ce.win->getSymbol();
+        const std::string s = ui::FuturesKey(ce.win->getSymbol());
         if (!s.empty() && symToChart.find(s) == symToChart.end())
             symToChart[s] = ce.win;
     }
 
     auto findUnguarded = [&](const std::string& sym) -> const UnguardedPosition* {
+        const std::string key = ui::FuturesKey(sym);   // "/ES" -> "/ES 202612"
         for (const auto& u : g_unguarded)
-            if (u.symbol == sym) return &u;
+            if (u.symbol == key) return &u;
         return nullptr;
     };
 
@@ -1137,7 +1163,7 @@ static void PushUnguardedHintsToWindows() {
             continue;
         }
         ui::ChartWindow* sourceChart = nullptr;
-        auto it = symToChart.find(sym);
+        auto it = symToChart.find(ui::FuturesKey(sym));
         if (it != symToChart.end()) sourceChart = it->second;
         ui::ChartWindow::UnguardedHint ch = buildHintFromChart(
             sourceChart, sym, up->qty, up->avgCost);
@@ -1161,7 +1187,7 @@ static void PushUnguardedHintsToWindows() {
         if (!te.win) continue;
         const std::string sym = te.win->getSymbol();
         if (sym.empty()) continue;
-        auto it = symToChart.find(sym);
+        auto it = symToChart.find(ui::FuturesKey(sym));
         if (it != symToChart.end() && it->second) {
             auto snap = it->second->getAutoLevels();
             std::vector<double> sPrices, rPrices;
@@ -1837,7 +1863,7 @@ static void ApplyTradingSymbol(TradingEntry& te, const std::string& sym) {
         te.win->SetSymbol(sym, 0.0);
         te.win->SetExchangeList({"SMART"});  // reset until tickReqParams arrives
         // Re-inject position from portfolio cache for the new symbol
-        auto it = g_positions.find(sym);
+        auto it = g_positions.find(ui::FuturesKey(sym));
         if (it != g_positions.end())
             te.win->SetPosition(it->second.quantity, it->second.avgCost);
         // Re-seed the DOM blotter with live orders for the new symbol (the
@@ -5425,7 +5451,7 @@ static void WireIBCallbacks() {
                     }
                 }
                 // Position market-price update
-                auto pit = g_positions.find(sym);
+                auto pit = g_positions.find(ui::FuturesKey(sym));
                 if (pit != g_positions.end()) {
                     pit->second.marketPrice = price;
                     UpdateAllChartPositions();
@@ -5605,13 +5631,14 @@ static void WireIBCallbacks() {
         if (!done && !IsSymbolLevelPosition(pos)) {
             // option leg — not a position in the underlying itself
         } else if (!done && std::abs(pos.quantity) > 1e-9) {
-            auto pit = g_positions.find(pos.symbol);
+            const core::Position sp = SymbolLevelPosition(pos);
+            auto pit = g_positions.find(sp.symbol);
             double savedDailyPnL = (pit != g_positions.end()) ? pit->second.dailyPnL : 0.0;
-            g_positions[pos.symbol] = pos;
-            g_positions[pos.symbol].dailyPnL = savedDailyPnL;
+            g_positions[sp.symbol] = sp;
+            g_positions[sp.symbol].dailyPnL = savedDailyPnL;
         } else if (!done && std::abs(pos.quantity) < 1e-9) {
             // Flat — drop from the cache so the warning clears.
-            g_positions.erase(pos.symbol);
+            g_positions.erase(SymbolLevelPosition(pos).symbol);
             StopPnLSingle(pos.conId);
         }
         // Option legs are conId-keyed (they share the underlying symbol) so the
@@ -5667,10 +5694,11 @@ static void WireIBCallbacks() {
         if (pos.assetClass == "STK") ResolveCompanyName(pos.symbol);  // long-name (stocks/ETFs only)
         // Preserve dailyPnL already populated by onPnLSingle before overwriting.
         if (IsSymbolLevelPosition(pos)) {
-            auto it = g_positions.find(pos.symbol);
+            const core::Position sp = SymbolLevelPosition(pos);
+            auto it = g_positions.find(sp.symbol);
             double savedDailyPnL = (it != g_positions.end()) ? it->second.dailyPnL : 0.0;
-            g_positions[pos.symbol] = pos;
-            g_positions[pos.symbol].dailyPnL = savedDailyPnL;
+            g_positions[sp.symbol] = sp;
+            g_positions[sp.symbol].dailyPnL = savedDailyPnL;
         }
         // Option legs are conId-keyed for the chain's per-strike held-qty pills.
         if (pos.assetClass == "OPT" && pos.conId > 0) {
@@ -5680,10 +5708,12 @@ static void WireIBCallbacks() {
         }
         UpdateAllChartPositions();
         // Keep order book windows in sync with live position data
-        if (IsSymbolLevelPosition(pos))
+        if (IsSymbolLevelPosition(pos)) {
+            const core::Position sp = SymbolLevelPosition(pos);
             for (auto& te : g_tradingEntries)
-                if (te.win && te.win->getSymbol() == pos.symbol)
-                    te.win->SetPosition(pos.quantity, pos.avgCost);
+                if (te.win && ui::FuturesKey(te.win->getSymbol()) == sp.symbol)
+                    te.win->SetPosition(sp.quantity, sp.avgCost);
+        }
         // Subscribe per-position real-time P&L the first time we see a conId.
         const bool flatPos = std::abs(pos.quantity) < 1e-9;
         if (flatPos) StopPnLSingle(pos.conId);

@@ -991,6 +991,12 @@ inline std::vector<long> OpeningComboLegs(const std::vector<std::pair<long, bool
 // option's avgCost per contract (premium x multiplier, 621.00 for a 6.21
 // premium), while its price is per share; stocks are already per share.
 inline double AvgCostPerUnit(const core::Position& p) {
+    // A future / futures option's avgCost is per contract too (price x
+    // multiplier); there is no default size, so an unknown one stays as IB sent.
+    if (p.assetClass == "FUT" || p.assetClass == "FOP") {
+        const double mult = std::atof(p.multiplier.c_str());
+        return mult > 0.0 ? p.avgCost / mult : p.avgCost;
+    }
     if (p.assetClass != "OPT") return p.avgCost;
     const double mult = p.multiplier.empty() ? 100.0 : std::atof(p.multiplier.c_str());
     return mult > 0.0 ? p.avgCost / mult : p.avgCost;

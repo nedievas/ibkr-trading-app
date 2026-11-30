@@ -1031,3 +1031,13 @@ TEST_CASE("Leg effect: open, add, close, flip against the held position", "[stra
     CHECK(ClassifyLegEffect( 1.0, false, 2) == LegEffect::Flip);
     CHECK(std::string(LegEffectLabel(LegEffect::Close)) == "close");
 }
+
+TEST_CASE("AvgCostPerUnit: a future's cost per point", "[strategy][sort][futures]") {
+    core::Position f;
+    f.assetClass = "FUT";
+    f.avgCost    = 300012.5;    // 6000.25 x 50
+    f.multiplier = "50";
+    CHECK(core::services::AvgCostPerUnit(f) == Catch::Approx(6000.25));
+    f.multiplier.clear();       // unknown size: as IB sent it
+    CHECK(core::services::AvgCostPerUnit(f) == Catch::Approx(300012.5));
+}
