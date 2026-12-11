@@ -214,6 +214,20 @@ inline const char* TIFStr(TimeInForce t) {
         default:                     return "?";
     }
 }
+// The TIFs an order can be given. IB retired OVERNIGHT on 6 December 2026 (US
+// stocks went 23x5; DAY + Outside RTH covers the night). TimeInForce::Overnight
+// stays so an order read back from IB still shows; PlaceOrder sends it as DAY
+// + Outside RTH.
+inline constexpr TimeInForce kSelectableTIFs[] = {
+    TimeInForce::Day, TimeInForce::GTC, TimeInForce::IOC, TimeInForce::FOK, TimeInForce::OPG
+};
+inline constexpr int kNumSelectableTIFs = 5;
+// Position of t in kSelectableTIFs; Overnight (or anything not listed) -> 0 (DAY).
+inline int SelectableTIFIndex(TimeInForce t) {
+    for (int i = 0; i < kNumSelectableTIFs; ++i)
+        if (kSelectableTIFs[i] == t) return i;
+    return 0;
+}
 inline const char* OrderStatusStr(OrderStatus s) {
     switch (s) {
         case OrderStatus::Pending:       return "PENDING";

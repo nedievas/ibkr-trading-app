@@ -606,8 +606,11 @@ void IBKRClient::PlaceOrder(const ::core::Order& o) {
         ibOrder.outsideRth    = o.outsideRth;
 
         // TIF
-        static constexpr const char* kTIFs[] = {"DAY", "GTC", "IOC", "FOK", "OVERNIGHT", "OPG"};
+        // OVERNIGHT was retired by IB on 6 Dec 2026: DAY + Outside RTH covers
+        // the night session, so an order still carrying it goes out that way.
+        static constexpr const char* kTIFs[] = {"DAY", "GTC", "IOC", "FOK", "DAY", "OPG"};
         ibOrder.tif = kTIFs[static_cast<int>(o.tif)];
+        if (o.tif == ::core::TimeInForce::Overnight) ibOrder.outsideRth = true;
 
         // Price fields per order type
         switch (o.type) {
@@ -1057,7 +1060,7 @@ void IBKRClient::error(int id, long long /*errorTimeMs*/, int errorCode,
     // 10148: order already in PendingCancel — duplicate cancel, not a rejection.
     // 10149: cancel attempt on PreSubmitted/Submitted order in transition — same.
     static const int info_codes[] = {
-        2100, 2103, 2104, 2105, 2106, 2107, 2108, 2119, 2158, 10182,
+        2100, 2103, 2104, 2105, 2106, 2107, 2108, 2119, 2157, 2158, 10182,
         10148, 10149
     };
     for (int c : info_codes) {

@@ -134,6 +134,42 @@ inline Session BarSession(std::time_t ts) {
     else                  return Session::Overnight;
 }
 
+// IB moved US stocks to 23x5 trading on Sunday 6 December 2026, 18:00 ET
+// (23:00 UTC). From then on a stock trades in the EARLY window 20:00-21:00 ET
+// (overnight ATS only; Sundays from 18:00) and in pre-market from 21:00 ET
+// right through to the 09:30 open; exchanges pause 20:00-21:00.
+inline constexpr std::time_t kUs23x5Start = 1796598000;
+
+// Session of a stock bar. Before kUs23x5Start it is BarSession. After it,
+// Session::Overnight means the EARLY window (20:00-21:00 ET, Sundays from
+// 18:00) and 21:00-09:30 ET is PreMarket. Futures keep BarSession.
+inline Session StockBarSession(std::time_t ts) {
+    if (ts < kUs23x5Start) return BarSession(ts);
+    int offsetSec = IsUSDST(ts) ? 4 * 3600 : 5 * 3600;
+    std::time_t et = ts - offsetSec;
+    std::tm* tm = std::gmtime(&et);
+    if (!tm) return Session::Regular;
+    int hhmm = tm->tm_hour * 100 + tm->tm_min;
+    if (hhmm >= 930 && hhmm < 1600) return Session::Regular;
+    if (hhmm >= 1600 && hhmm < 2000)
+        return tm->tm_wday == 0 ? Session::Overnight : Session::AfterHours;  // Sunday: EARLY
+    if (hhmm >= 2000 && hhmm < 2100) return Session::Overnight;
+    return Session::PreMarket;
+}
+
+// Trade-date number (days since 1970-01-01) of a timestamp whose trade date
+// starts at startHourEt:00 ET the evening before: 20 for US stocks since 23x5
+// (a trade after 20:00 ET counts toward the next date), 18 for CME futures.
+// Used to restart VWAP / CVD and to split days for the daily pivots.
+inline long TradeDayNumber(std::time_t ts, int startHourEt) {
+    int offsetSec = IsUSDST(ts) ? 4 * 3600 : 5 * 3600;
+    long long shifted = static_cast<long long>(ts) - offsetSec
+                      + static_cast<long long>(24 - startHourEt) * 3600;
+    long long day = shifted / 86400;
+    if (shifted < 0 && shifted % 86400 != 0) --day;
+    return static_cast<long>(day);
+}
+
 struct BarSeries {
     std::string   symbol;
     Timeframe     timeframe  = Timeframe::D1;

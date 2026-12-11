@@ -477,7 +477,7 @@ private:
     // ---- Trade panel state --------------------------------------------------
     int         m_orderTypeIdx = 1;       // index into kOrderTypes[] (1 = Limit)
     bool        m_outsideRth   = false;   // fill outside RTH (pre-market / after-hours)
-    int         m_tifIdx       = 0;       // 0=DAY,1=GTC,2=GTD
+    int         m_tifIdx       = 0;       // 0=DAY,1=GTC,2=OPG
     int         m_exchangeIdx  = 0;
     std::vector<std::string> m_exchangeList = {"SMART"};
     int         m_orderQty     = 100;
@@ -596,6 +596,11 @@ private:
     void DrawAutoSettingsPopup();
     void ComputeBreakoutSignal();
     void ComputeDailyPivots();    // walks m_xs to find prev day's OHLC; intraday only
+    // Session and trade date of a bar: stock rules (23x5 since 6 Dec 2026,
+    // trade date from 20:00 ET) unless the chart is on a future (BarSession,
+    // CME trade date from 18:00 ET).
+    core::Session SessionOf(double ts) const;
+    long          TradeDayOf(double ts) const;
     void ComputeSetupPlan();      // populates m_setup from active breakout signal
     void DrawSetupOverlay();      // dashed entry / stop / target lines + R:R tag
     void DrawSetupSettingsPopup();// section appended inside DrawAutoSettingsPopup

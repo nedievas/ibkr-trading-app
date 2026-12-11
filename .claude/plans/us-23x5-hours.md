@@ -1,6 +1,6 @@
 # US stocks 23x5 hours (IB, 6 December 2026) — plan
 
-**Status:** planned 2026-11-28, not started. Must ship before **Sunday 6 December
+**Status:** planned 2026-11-28; items 1-4 done in 1.7.8 (2026-12-12), live checks pending. Must ship before **Sunday 6 December
 2026**, when IB moves US stocks to 23x5. Small release on the
 `futures-and-options` branch (or its own branch from `main` if the futures work
 isn't ready to merge by then).
@@ -41,13 +41,26 @@ isn't ready to merge by then).
    summer). Use 8:00 pm ET (DST-aware, like `BarSession`), which is IB's new
    trade-date boundary. Pure helper + test (`[vwap]`).
 
+4. **Stock session hours on the chart.** Seen live after 6 December: a stock
+   chart with Ext.Hrs on has bars all through 20:00-04:00 ET, which the chart
+   shaded and hid as "Overnight" though IB now counts 21:00 on as pre-market.
+   `StockBarSession` (MarketData.h): before 6 Dec 2026 18:00 ET it is
+   `BarSession`; after it, 20:00-21:00 ET (Sundays from 18:00) is EARLY
+   (`Session::Overnight`) and 21:00-09:30 is PreMarket. The chart's Overnight
+   checkbox reads **Early** on a stock and hides only that hour. Futures keep
+   `BarSession` and their Overnight checkbox. Daily pivots split days at the
+   trade date (`TradeDayNumber`: 20:00 ET stocks, 18:00 ET futures) instead of
+   the user's local midnight. Also: GTD removed from the chart TIF list (it was
+   sent as GTC with no date).
+
 ## Not changed (decided)
 
 - **Outside RTH** and the chart bracket's after-hours guard: still correct,
   IB only widens the window.
-- **Chart session shading / "Overnight" hide toggle** (`BarSession`: Overnight
-  8 pm - 4 am): labels differ from IB's new names (EARLY 8-9 pm, pre-market
-  from 9 pm), behaviour is fine. Revisit only if the user asks.
+- **Replay** keeps `BarSession` (a day load is a calendar day; bars after
+  20:00 ET belong to the next trade date, which the replay day model doesn't
+  have). The "is it regular hours now" guards keep `BarSession` too: RTH is
+  unchanged.
 - **'early' TIF:** not added until it's confirmed the TWS API version in use
   (10.49) accepts it.
 
@@ -57,3 +70,6 @@ isn't ready to merge by then).
    placed at 10 pm ET is accepted and works overnight.
 2. Order Book exchange list has no OVERNIGHT.
 3. VWAP restarts at 8:00 pm ET on an intraday chart with extended hours shown.
+4. A stock chart with Ext.Hrs on: 20:00-21:00 ET shaded grey ("Early"),
+   21:00 ET to the open blue (pre-market); unticking Early hides only that hour.
+   A futures chart still shades 20:00-04:00 as Overnight.

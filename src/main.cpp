@@ -399,6 +399,10 @@ static void PushOptionPositionsToChain();
 // Smart components cache: bboExchange code → routing destinations
 // Populated by onSmartComponents; shared across all TradingWindow instances.
 static std::unordered_map<std::string, std::vector<core::SmartRoute>> g_smartComponents;
+// IB discontinued the OVERNIGHT venue on 6 Dec 2026: an order sent straight to
+// it is rejected, and SMART covers the night session. Keep it off the routing
+// lists IB's smart components still name it in.
+static bool RoutableExchange(const std::string& exch) { return exch != "OVERNIGHT"; }
 
 // symbol → conId mapping populated from contractDetails callbacks.
 // Used by the IB display-group outbound sync to build contractInfo strings.
@@ -6092,7 +6096,8 @@ static void WireIBCallbacks() {
                 auto it = g_smartComponents.find(bboExchange);
                 if (it != g_smartComponents.end()) {
                     std::vector<std::string> exch = {"SMART"};
-                    for (const auto& r : it->second) exch.push_back(r.exchange);
+                    for (const auto& r : it->second)
+                        if (RoutableExchange(r.exchange)) exch.push_back(r.exchange);
                     if (e.win) e.win->SetExchangeList(exch);
                 } else if (g_IBClient) {
                     g_IBClient->ReqSmartComponents(reqBase + i, bboExchange);
@@ -6121,7 +6126,8 @@ static void WireIBCallbacks() {
     g_IBClient->onSmartComponents = [](int reqId,
                                         const std::vector<core::SmartRoute>& routes) {
         std::vector<std::string> exch = {"SMART"};
-        for (const auto& r : routes) exch.push_back(r.exchange);
+        for (const auto& r : routes)
+            if (RoutableExchange(r.exchange)) exch.push_back(r.exchange);
 
         auto apply = [&](auto& entries, int reqBase) {
             int idx = reqId - reqBase;

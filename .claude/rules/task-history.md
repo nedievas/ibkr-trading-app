@@ -2668,8 +2668,8 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   toast for 5 s; a reconnect's repeats are dropped. Off with the IB bulletins
   checkbox in Settings -> Notifications. IB sends no time, so a row shows when it
   arrived, and the list isn't kept across restarts. New pure `NewsBulletinTitle`,
-  `NotifySilent`. `[bulletin]` and `[notify]` cases. Not yet live-tested, and
-  whether IB sends any on this login is unknown.
+  `NotifySilent`. `[bulletin]` and `[notify]` cases. Verified live (2026-12-07):
+  a bulletin arrived on this login and showed in the Notifications window.
 
 - [x] (unplanned, 2026-11-02) — **IB messages no longer cut (1.6.7)**. User report:
   an Order held message was cut. 1.6.5 fixed only the reject path. `onError` and
@@ -3560,6 +3560,42 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   counts a future's notional.
   `[futures]` cases (2); 593/593 pass, Linux build clean. Not yet
   live-tested (needs an account with a futures position).
+
+- [x] (unplanned, 2026-12-12) — **US stocks 23x5: no OVERNIGHT TIF or venue,
+  new session hours on the chart (1.7.8)**. Plan at
+  `.claude/plans/us-23x5-hours.md`. IB moved US stocks to 23x5 on 6 December
+  2026: the OVERNIGHT time-in-force and the OVERNIGHT venue are gone, DAY +
+  Outside RTH covers 21:00 to 20:00 ET, a short EARLY window runs 20:00-21:00
+  ET, and the trade date turns at 20:00 ET.
+  1. **TIF lists.** OVERNIGHT is no longer offered in the Order Book entry
+     form, its blotter edit or the Orders inline edit (`core::kSelectableTIFs`
+     / `SelectableTIFIndex`, OrderData.h). An order read back with it still
+     shows OVERNIGHT, and `PlaceOrder` sends it as DAY + Outside RTH; an Order
+     Book default saved as OVERNIGHT loads as DAY + Outside RTH. The chart's
+     list is DAY / GTC / OPG: GTD went too (it was sent as GTC with no date).
+     Also fixed: the Order Book confirm popup read its TIF from a 4-item list,
+     out of bounds for OPG.
+  2. **OVERNIGHT venue** dropped from the routing lists built from IB's smart
+     components (`RoutableExchange`, main.cpp).
+  3. **Chart sessions.** Live check: a stock chart with Ext.Hrs on has bars all
+     through 20:00-04:00 ET, shaded and hidden as "Overnight". New pure
+     `core::StockBarSession` (MarketData.h): `BarSession` before 6 Dec 2026
+     18:00 ET; after it 20:00-21:00 ET (Sundays from 18:00) is EARLY
+     (`Session::Overnight`) and 21:00 to the open is PreMarket. On a stock the
+     Overnight checkbox and legend read **Early** and hide only that hour; a
+     future keeps `BarSession` and Overnight (`ChartWindow::SessionOf`).
+  4. **Trade date.** VWAP / CVD restarted at the UTC date change (19:00 ET in
+     winter, inside after-hours) and the daily pivots split days at the user's
+     local midnight. Both now use `core::TradeDayNumber` (`TradeDayOf`): 20:00
+     ET for stocks, 18:00 ET for futures (CME).
+  Not changed: Replay (`BarSession`; its day model is a calendar day), the
+  "regular hours now" guards (RTH is unchanged), no EARLY TIF (API string
+  unconfirmed, needs API 10.53).
+  5. **IB notice 2157** ("Sec-def data farm connection is broken") was shown
+     as an error toast; it is now dropped like its partner 2158 (connection
+     OK), since the Gateway reconnects on its own.
+  `[session][23x5]` (4) and a selectable-TIF case; 598/598 pass, Linux build
+  clean. Not yet live-tested.
 
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle

@@ -543,7 +543,7 @@ void ChartWindow::PrependHistoricalData(const core::BarSeries& older) {
 void ChartWindow::UpdateLiveBar(const core::Bar& bar) {
     // Respect the same session filters used in RebuildFlatArrays
     if (IsIntraday(m_timeframe)) {
-        auto s = core::BarSession((std::time_t)bar.timestamp);
+        auto s = SessionOf(bar.timestamp);
         if (s != core::Session::Regular) {
             if (m_useRTH) return;
             if (s == core::Session::Overnight && !m_showOvernight) return;
@@ -1111,13 +1111,18 @@ void ChartWindow::DrawToolbar() {
 
         if (!m_useRTH) {
             row.item(FlexRow::checkboxW("Overnight"), 4);
-            if (ImGui::Checkbox("Overnight", &m_showOvernight)) {
+            // A stock's only thin window since 23x5 is EARLY (20:00-21:00 ET);
+            // a future keeps its overnight session.
+            const bool fut = core::services::IsFuturesSymbol(m_symbol);
+            if (ImGui::Checkbox(fut ? "Overnight###ovn" : "Early###ovn", &m_showOvernight)) {
                 RebuildFlatArrays();
                 ComputeIndicators();
                 m_viewInitialized = false;
             }
             if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Include overnight bars (00:00-04:00 ET)");
+                ImGui::SetTooltip(fut ? "Include overnight bars (20:00-04:00 ET)"
+                                      : "Include EARLY bars (20:00-21:00 ET; Sundays from 18:00).\n"
+                                        "Pre-market runs from 21:00 ET to the open.");
         }
 
         row.item(FlexRow::checkboxW("Sessions"), 4);
@@ -2134,7 +2139,9 @@ void ChartWindow::DrawBreakoutMarks() {
 void ChartWindow::DrawTradePanel() {
     // kOrderTypes, kNumOrderTypes defined at file scope above.
 
-    static constexpr const char* kTIFs[] = { "DAY", "GTC", "GTD", "OPG", "OVERNIGHT" };
+    // IB retired OVERNIGHT on 6 Dec 2026 (DAY + Outside RTH covers 23x5); GTD
+    // was sent as GTC with no date, so it is not offered.
+    static constexpr const char* kTIFs[] = { "DAY", "GTC", "OPG" };
 
     ImGui::Spacing();
 
@@ -2272,7 +2279,7 @@ void ChartWindow::DrawTradePanel() {
     ImGui::SetNextItemWidth(em(52));
     if (tifLocked) ImGui::BeginDisabled();
     if (ImGui::BeginCombo("##tif", tifLocked ? "DAY" : kTIFs[m_tifIdx])) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < IM_ARRAYSIZE(kTIFs); i++) {
             bool sel = (i == m_tifIdx);
             if (ImGui::Selectable(kTIFs[i], sel)) m_tifIdx = i;
             if (sel) ImGui::SetItemDefaultFocus();
@@ -2382,8 +2389,7 @@ void ChartWindow::DrawTradePanel() {
     auto buildOrder = [&](const std::string& side) -> core::Order {
         const auto& ot = kOrderTypes[m_orderTypeIdx];
         static constexpr core::TimeInForce kTIFEnum[] = {
-            core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::GTC,
-            core::TimeInForce::OPG, core::TimeInForce::Overnight
+            core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::OPG
         };
         core::Order o;
         o.symbol     = m_symbol;
@@ -3712,8 +3718,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
             if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && tpValid &&
                 entry > 0.0 && stop > 0.0) {
                 static constexpr core::TimeInForce kTIFEnum[] = {
-                    core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::GTC,
-                    core::TimeInForce::OPG, core::TimeInForce::Overnight
+                    core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::OPG
                 };
                 core::Order o;
                 o.symbol     = m_symbol;
@@ -3795,8 +3800,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                 if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
                     m_firstPrice > 0.0) {
                     static constexpr core::TimeInForce kTIFEnum[] = {
-                        core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::GTC,
-                        core::TimeInForce::OPG, core::TimeInForce::Overnight
+                        core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::OPG
                     };
                     core::Order o;
                     o.symbol     = m_symbol;
@@ -3847,8 +3851,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                     // Single-price: build order from cursor position
                     const auto& ot = kOrderTypes[m_orderTypeIdx];
                     static constexpr core::TimeInForce kTIFEnum[] = {
-                        core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::GTC,
-                    core::TimeInForce::OPG, core::TimeInForce::Overnight
+                        core::TimeInForce::Day, core::TimeInForce::GTC, core::TimeInForce::OPG
                     };
                     core::Order o;
                     o.symbol     = m_symbol;
@@ -4562,7 +4565,7 @@ void ChartWindow::DrawCandlesticks(double /*halfBarWidth*/) {
 
         // Session-based color: dimmer / slightly different hue for extended hours
         core::Session sess = intraday
-            ? core::BarSession((std::time_t)m_xs[i])
+            ? SessionOf(m_xs[i])
             : core::Session::Regular;
 
         ImU32 col, colDim, colHov;
@@ -4789,11 +4792,11 @@ void ChartWindow::DrawSessionBands() {
 
     int i = vr.first;
     while (i < nEnd) {
-        core::Session s   = core::BarSession((std::time_t)m_xs[i]);
+        core::Session s   = SessionOf(m_xs[i]);
         ImU32         col = sessionColor(s);
 
         int j = i;
-        while (j + 1 < nEnd && core::BarSession((std::time_t)m_xs[j + 1]) == s) ++j;
+        while (j + 1 < nEnd && SessionOf(m_xs[j + 1]) == s) ++j;
 
         if (col != 0) {
             ImVec2 tl = ImPlot::PlotToPixels(m_idxs[i] - 0.5, m_priceMax);
@@ -4812,10 +4815,11 @@ void ChartWindow::DrawSessionBands() {
         float  ly = plotPos.y + 6.f;
         float  lh = ImGui::GetTextLineHeight();
         struct LegEntry { const char* label; ImU32 col; };
-        static constexpr LegEntry kLeg[] = {
+        const bool fut = core::services::IsFuturesSymbol(m_symbol);
+        const LegEntry kLeg[] = {
             { "Pre-Market",  IM_COL32( 40, 110, 210, 220) },
             { "After-Hours", IM_COL32(210, 130,  40, 220) },
-            { "Overnight",   IM_COL32(110, 110, 130, 220) },
+            { fut ? "Overnight" : "Early", IM_COL32(110, 110, 130, 220) },
         };
         for (const auto& e : kLeg) {
             dl->AddRectFilled(ImVec2(lx, ly + 2), ImVec2(lx + 10, ly + lh - 2), e.col, 2.f);
@@ -5058,7 +5062,7 @@ void ChartWindow::RebuildFlatArrays() {
     int idx = 0;
     for (const auto& b : m_series.bars) {
         if (intraday) {
-            auto s = core::BarSession((std::time_t)b.timestamp);
+            auto s = SessionOf(b.timestamp);
             if (s != core::Session::Regular) {
                 if (m_useRTH) continue;
                 if (s == core::Session::Overnight && !m_showOvernight) continue;
@@ -5091,15 +5095,11 @@ void ChartWindow::ComputeIndicators() {
     std::vector<int> sessionStarts;
     {
         if (IsIntraday(m_timeframe)) {
-            for (int i = 1; i < (int)m_xs.size(); ++i) {
-                std::time_t a = (std::time_t)m_xs[i - 1];
-                std::time_t b = (std::time_t)m_xs[i];
-                std::tm* ta = std::gmtime(&a);
-                int dayA = ta ? ta->tm_yday : 0;
-                std::tm* tb = std::gmtime(&b);
-                int dayB = tb ? tb->tm_yday : 0;
-                if (dayA != dayB) sessionStarts.push_back(i);
-            }
+            // A session restarts at each new trade date: 20:00 ET for
+            // stocks (IB's date boundary since 23x5), 18:00 ET for futures.
+            for (int i = 1; i < (int)m_xs.size(); ++i)
+                if (TradeDayOf(m_xs[i]) != TradeDayOf(m_xs[i - 1]))
+                    sessionStarts.push_back(i);
         }
         auto vw = core::services::SessionVwap(m_highs, m_lows, m_closes,
                                               m_volumes, sessionStarts);
@@ -5280,22 +5280,31 @@ void ChartWindow::DetectStructure() {
 // day's OHLC, computes classic pivot levels, and pins today's idx range used
 // by the renderer. Skipped for non-intraday timeframes (caller checks).
 // ============================================================================
+core::Session ChartWindow::SessionOf(double ts) const {
+    const std::time_t t = static_cast<std::time_t>(ts);
+    return core::services::IsFuturesSymbol(m_symbol) ? core::BarSession(t)
+                                                     : core::StockBarSession(t);
+}
+
+long ChartWindow::TradeDayOf(double ts) const {
+    return core::TradeDayNumber(static_cast<std::time_t>(ts),
+                                core::services::IsFuturesSymbol(m_symbol) ? 18 : 20);
+}
+
 void ChartWindow::ComputeDailyPivots() {
     int n = static_cast<int>(m_xs.size());
     if (n == 0) return;
 
-    auto dayKey = [](double ts) {
-        std::time_t t  = static_cast<std::time_t>(ts);
-        struct tm   tm = *std::localtime(&t);
-        return std::pair<int, int>{tm.tm_year, tm.tm_yday};
-    };
+    // Days split at the trade date (20:00 ET for stocks, 18:00 ET for
+    // futures), not at the user's local midnight.
+    auto dayKey = [this](double ts) { return TradeDayOf(ts); };
 
     auto today = dayKey(m_xs[n - 1]);
 
     int todayStart = -1;
     int prevEnd    = -1;
     int prevStart  = -1;
-    std::pair<int, int> prevKey{-1, -1};
+    long prevKey = -1;
     bool prevFound = false;
 
     for (int i = n - 1; i >= 0; --i) {

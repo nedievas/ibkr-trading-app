@@ -494,6 +494,12 @@ void TradingWindow::ApplySettings(const core::services::StateBlock& b) {
     m_typeIdx     = GetInt (b, "DEFAULT_TYPE",        m_typeIdx,     0, 12);
     m_tifIdx      = GetInt (b, "DEFAULT_TIF",         m_tifIdx,      0, 6);
     m_outsideRth  = GetBool(b, "DEFAULT_OUTSIDE_RTH", m_outsideRth);
+    // A default saved as OVERNIGHT (retired by IB on 6 Dec 2026) becomes DAY +
+    // Outside RTH, which covers the same hours.
+    if (m_tifIdx == static_cast<int>(core::TimeInForce::Overnight)) {
+        m_tifIdx = static_cast<int>(core::TimeInForce::Day);
+        m_outsideRth = true;
+    }
 }
 
 // ============================================================================
@@ -1800,12 +1806,21 @@ void TradingWindow::DrawOrderEntry() {
     bool tifLocked = (m_typeIdx == 6 || m_typeIdx == 7); // MOC, LOC
     if (tifLocked) m_tifIdx = 0;
 
-    const char* tifs[] = {"DAY", "GTC", "IOC", "FOK", "OVERNIGHT", "OPG"};
+    // m_tifIdx holds the TimeInForce value; the list shows only the TIFs IB
+    // still accepts (no OVERNIGHT since 6 Dec 2026).
+    const char* tifName = core::TIFStr(static_cast<core::TimeInForce>(m_tifIdx));
     ImGui::Text("TIF");
     ImGui::SameLine(labelCol);
     ImGui::SetNextItemWidth(em(80));
     if (tifLocked) ImGui::BeginDisabled();
-    ImGui::Combo("##tif", &m_tifIdx, tifs, IM_ARRAYSIZE(tifs));
+    if (ImGui::BeginCombo("##tif", tifName)) {
+        for (int i = 0; i < core::kNumSelectableTIFs; ++i) {
+            const int v = static_cast<int>(core::kSelectableTIFs[i]);
+            if (ImGui::Selectable(core::TIFStr(core::kSelectableTIFs[i]), v == m_tifIdx))
+                m_tifIdx = v;
+        }
+        ImGui::EndCombo();
+    }
     if (tifLocked) {
         ImGui::EndDisabled();
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
@@ -1919,7 +1934,7 @@ void TradingWindow::DrawOrderEntry() {
                 estVal,
                 m_sideIdx == 0 ? "BUY" : "SELL",
                 kTypes[m_typeIdx],
-                tifs[m_tifIdx]);
+                core::TIFStr(static_cast<core::TimeInForce>(m_tifIdx)));
     ImGui::PopStyleColor();
 
     ImGui::Spacing();
@@ -2017,7 +2032,6 @@ void TradingWindow::DrawConfirmationPopup() {
             "Mkt If Touched", "Lmt If Touched",
             "Midprice", "Relative"
         };
-        const char* tifs[]  = {"DAY", "GTC", "IOC", "FOK"};
         double qty  = std::atof(m_qtyBuf);
         double lmt  = std::atof(m_lmtBuf);
         double stp  = std::atof(m_stpBuf);
@@ -2057,7 +2071,8 @@ void TradingWindow::DrawConfirmationPopup() {
             ImGui::Text("Offset:    $%.4f", std::atof(m_offsetBuf));
             if (lmt > 0) ImGui::Text("Cap:       $%.*f", core::services::PriceDecimals(lmt, DisplayTick()), lmt);
         }
-        ImGui::Text("TIF:       %s",           tifs[m_tifIdx]);
+        ImGui::Text("TIF:       %s",
+                    core::TIFStr(static_cast<core::TimeInForce>(m_tifIdx)));
         if (m_exchangeIdx > 0 && m_exchangeIdx < (int)m_exchangeList.size())
             ImGui::Text("Exchange:  %s", m_exchangeList[m_exchangeIdx].c_str());
         if (m_outsideRth) {
@@ -2885,9 +2900,16 @@ void TradingWindow::DrawOpenOrders() {
         // TIF
         ImGui::TableNextColumn();
         if (editing) {
-            static const char* kTifs[] = {"DAY","GTC","IOC","FOK","OVERNIGHT","OPG"};
+            // m_editTif holds the TimeInForce value. An order read back with
+            // OVERNIGHT shows as DAY and is sent as DAY + Outside RTH.
             ImGui::SetNextItemWidth(-FLT_MIN);
-            ImGui::Combo("##et", &m_editTif, kTifs, IM_ARRAYSIZE(kTifs));
+            int sel = core::SelectableTIFIndex(static_cast<core::TimeInForce>(m_editTif));
+            if (ImGui::BeginCombo("##et", core::TIFStr(core::kSelectableTIFs[sel]))) {
+                for (int t = 0; t < core::kNumSelectableTIFs; ++t)
+                    if (ImGui::Selectable(core::TIFStr(core::kSelectableTIFs[t]), t == sel))
+                        m_editTif = static_cast<int>(core::kSelectableTIFs[t]);
+                ImGui::EndCombo();
+            }
         } else {
             ImGui::TextUnformatted(core::TIFStr(o.tif));
             editHint(0);

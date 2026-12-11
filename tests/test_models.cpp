@@ -41,6 +41,16 @@ TEST_CASE("TIFStr returns correct time-in-force strings", "[order]") {
     REQUIRE(std::string(core::TIFStr(core::TimeInForce::OPG))       == "OPG");
 }
 
+TEST_CASE("Selectable TIFs leave out OVERNIGHT (retired 6 Dec 2026)", "[order]") {
+    for (int i = 0; i < core::kNumSelectableTIFs; ++i)
+        REQUIRE(core::kSelectableTIFs[i] != core::TimeInForce::Overnight);
+    REQUIRE(core::SelectableTIFIndex(core::TimeInForce::Day) == 0);
+    REQUIRE(core::kSelectableTIFs[core::SelectableTIFIndex(core::TimeInForce::OPG)]
+            == core::TimeInForce::OPG);
+    // An order read back with OVERNIGHT shows as DAY.
+    REQUIRE(core::SelectableTIFIndex(core::TimeInForce::Overnight) == 0);
+}
+
 TEST_CASE("OrderStatusStr returns correct status strings", "[order]") {
     REQUIRE(std::string(core::OrderStatusStr(core::OrderStatus::Pending))     == "PENDING");
     REQUIRE(std::string(core::OrderStatusStr(core::OrderStatus::Working))     == "WORKING");

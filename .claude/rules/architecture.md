@@ -447,6 +447,8 @@ The `DrawOrderImpactBadge` uses `m_firstPrice` (locked entry) as the fill-price 
 
 The confirmation popup (when `Transmit Instantly` is off or Ctrl+click) renders all three legs with computed R:R; the Confirm button fires the entry and the on-fill handler then dispatches STP+TP. Cancel/Escape clears `m_isBracketConfirm` / `m_bracketStopPrice` / `m_bracketTpPrice` and the dual-price phase state.
 
+`core::TimeInForce` keeps `Overnight` so an order read back from IB still shows, but IB retired it on 6 Dec 2026: the lists offer only `core::kSelectableTIFs` (DAY / GTC / IOC / FOK / OPG; the chart DAY / GTC / OPG) and `PlaceOrder` sends an OVERNIGHT order as DAY + Outside RTH. The OVERNIGHT venue is dropped from the routing lists (`RoutableExchange`, main.cpp).
+
 `core::OrderStatus` enum: `Pending, Working, PartialFill, Filled, Cancelled, Rejected, PendingCancel`
 - `PendingCancel` maps to IB string `"PendingCancel"` and renders as `"CANCELLING"` in the UI
 - `onError` handler skips marking `PendingCancel` orders as Rejected (errors 10148/10149 are informational)
@@ -1087,6 +1089,8 @@ Two draggable splitter bars (same style as TradingWindow's panel splitters) betw
 **Live ticks and bar windows**: intraday bars come from the keepUpToDate history stream (`UpdateLiveBar`, about every 5 s), and `OnLastPrice` moves the last bar's close / high / low between those updates. A new bar is delivered up to ~5 s after the previous one closes, so `OnLastPrice` drops a tick once the local clock is at or past the last bar's end (`core::services::TickInBar`); otherwise the finished bar keeps a price from the next minute. This also keeps ticks from a hidden session (RTH only, Overnight off) out of the last shown bar.
 
 **Drawing and tick cost**: the candle, volume and session-band loops run over `core::services::VisibleBarRange` (the bars inside the plot's X limits plus a margin), not every loaded bar. A live tick updates the last bar at once but recomputes indicators at most every 250 ms (`RecomputeIndicatorsForTick`; `Render()` does the trailing recompute); every other caller of `ComputeIndicators` is immediate.
+
+**Session hours**: `ChartWindow::SessionOf` / `TradeDayOf` pick the rules by symbol. A stock uses `core::StockBarSession` (IB's 23x5 hours since 6 Dec 2026: EARLY 20:00-21:00 ET as `Session::Overnight`, pre-market from 21:00 to the open; `BarSession` for older bars) and a trade date from 20:00 ET; a future uses `BarSession` and 18:00 ET. Shading, the RTH / Overnight filters, VWAP / CVD session starts and the daily pivots all go through them. On a stock the Overnight checkbox and legend read "Early". The "is it regular hours now" guards (bracket after-hours, attach / protect popups) keep `BarSession`.
 
 **Cursor price line**: at the end of `DrawOverlays()`, a dashed line at the mouse's price with a right-edge price tag while the plot is hovered. Skipped while `m_limitArmed` or `m_dragPendingActive` (those draw their own line).
 

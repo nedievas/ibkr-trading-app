@@ -1181,14 +1181,18 @@ void OrdersWindow::DrawOrderRow(core::Order& o, bool showCancel) {
     // 8 — TIF
     ImGui::TableSetColumnIndex(8);
     if (editing) {
-        static const char* kTifs[] = {"DAY","GTC","IOC","FOK","OVERNIGHT","OPG"};
+        // m_editTif holds the TimeInForce value. An order read back with
+        // OVERNIGHT (retired by IB on 6 Dec 2026) shows as DAY and is sent as
+        // DAY + Outside RTH.
         ImGui::SetNextItemWidth(-FLT_MIN);
+        const int sel = core::SelectableTIFIndex(static_cast<core::TimeInForce>(m_editTif));
         // The price ladder hangs under the Price cell, over this list: hide it
         // while the TIF list is open.
-        if (ImGui::BeginCombo("##et", kTifs[std::clamp(m_editTif, 0, IM_ARRAYSIZE(kTifs) - 1)])) {
+        if (ImGui::BeginCombo("##et", core::TIFStr(core::kSelectableTIFs[sel]))) {
             m_ladderShown = false;
-            for (int t = 0; t < IM_ARRAYSIZE(kTifs); ++t)
-                if (ImGui::Selectable(kTifs[t], t == m_editTif)) m_editTif = t;
+            for (int t = 0; t < core::kNumSelectableTIFs; ++t)
+                if (ImGui::Selectable(core::TIFStr(core::kSelectableTIFs[t]), t == sel))
+                    m_editTif = static_cast<int>(core::kSelectableTIFs[t]);
             ImGui::EndCombo();
         }
     } else {

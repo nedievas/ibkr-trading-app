@@ -200,3 +200,51 @@ TEST_CASE("BarSession - Close boundary (exactly 04:00 PM ET in summer)", "[sessi
     // 19:59 UTC = 3:59 PM EDT - still regular
     REQUIRE(core::BarSession(utc(2024, 7, 15, 19, 59)) == core::Session::Regular);
 }
+
+// ── StockBarSession / TradeDayNumber (US stocks 23x5 from 6 Dec 2026) ────────
+// December is EST (UTC-5), July EDT (UTC-4).
+
+TEST_CASE("StockBarSession - 23x5 hours on a weekday (EST)", "[session][23x5]") {
+    // Tue 8 Dec 2026
+    REQUIRE(core::StockBarSession(utc(2026, 12, 8, 14, 30)) == core::Session::Regular);    // 09:30
+    REQUIRE(core::StockBarSession(utc(2026, 12, 8, 21, 0))  == core::Session::AfterHours); // 16:00
+    REQUIRE(core::StockBarSession(utc(2026, 12, 9, 0, 59))  == core::Session::AfterHours); // 19:59
+    REQUIRE(core::StockBarSession(utc(2026, 12, 9, 1, 0))   == core::Session::Overnight);  // 20:00 EARLY
+    REQUIRE(core::StockBarSession(utc(2026, 12, 9, 1, 59))  == core::Session::Overnight);  // 20:59 EARLY
+    REQUIRE(core::StockBarSession(utc(2026, 12, 9, 2, 0))   == core::Session::PreMarket);  // 21:00
+    REQUIRE(core::StockBarSession(utc(2026, 12, 9, 8, 0))   == core::Session::PreMarket);  // 03:00
+    REQUIRE(core::StockBarSession(utc(2026, 12, 9, 14, 29)) == core::Session::PreMarket);  // 09:29
+}
+
+TEST_CASE("StockBarSession - Sunday EARLY from 18:00 and summer hours", "[session][23x5]") {
+    // Sun 13 Dec 2026 18:30 ET: EARLY
+    REQUIRE(core::StockBarSession(utc(2026, 12, 13, 23, 30)) == core::Session::Overnight);
+    // Sun 21:30 ET: pre-market for Monday
+    REQUIRE(core::StockBarSession(utc(2026, 12, 14, 2, 30)) == core::Session::PreMarket);
+    // Tue 13 Jul 2027 (EDT): 20:30 EARLY, 21:00 pre-market
+    REQUIRE(core::StockBarSession(utc(2027, 7, 14, 0, 30)) == core::Session::Overnight);
+    REQUIRE(core::StockBarSession(utc(2027, 7, 14, 1, 0))  == core::Session::PreMarket);
+}
+
+TEST_CASE("StockBarSession - before the 23x5 start is BarSession", "[session][23x5]") {
+    const std::time_t olds[] = { utc(2024, 7, 16, 2, 0), utc(2026, 12, 4, 3, 0),
+                                 utc(2026, 12, 6, 22, 59) };
+    for (std::time_t t : olds)
+        REQUIRE(core::StockBarSession(t) == core::BarSession(t));
+    REQUIRE(core::StockBarSession(utc(2026, 12, 4, 3, 0)) == core::Session::Overnight);
+}
+
+TEST_CASE("TradeDayNumber - stock date turns at 20:00 ET, futures at 18:00 ET", "[session][23x5]") {
+    // 19:59 and 20:00 ET on Tue 8 Dec 2026 fall on different trade dates.
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 9, 1, 0), 20) ==
+            core::TradeDayNumber(utc(2026, 12, 9, 0, 59), 20) + 1);
+    // 20:00 ET Tue and 10:00 ET Wed are both Wed 9 Dec (day 20796).
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 9, 1, 0), 20)  == 20796);
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 9, 15, 0), 20) == 20796);
+    // Futures: 17:59 / 18:00 ET.
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 8, 23, 0), 18) ==
+            core::TradeDayNumber(utc(2026, 12, 8, 22, 59), 18) + 1);
+    // Summer (EDT): 19:59 / 20:00 ET.
+    REQUIRE(core::TradeDayNumber(utc(2027, 7, 14, 0, 0), 20) ==
+            core::TradeDayNumber(utc(2027, 7, 13, 23, 59), 20) + 1);
+}
