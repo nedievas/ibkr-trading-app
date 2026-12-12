@@ -28,10 +28,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message MarketDataRequest {
-    optional int32 reqId = 1;
-    optional Contract contract = 2;
-    optional string genericTickList = 3;
-    optional bool snapshot = 4;
-    optional bool regulatorySnapshot = 5;
-    map<string, string> marketDataOptions = 6;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional Contract contract = 2; // Contract object containing defining characteristics for ticker.
+    optional string genericTickList = 3; // Comma separated ids of the available generic ticks.
+    optional bool snapshot = 4; // Indicate that a snapshot should be requested rather than a data stream.
+    optional bool regulatorySnapshot = 5; // Set to True for a paid, regulatory snapshot or False for live data.
+    map<string, string> marketDataOptions = 6; // Internal use. Unique attributes for market data request.
 }

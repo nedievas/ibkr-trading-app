@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message CompletedOrdersRequest {
-    optional bool apiOnly = 1;
+    optional bool apiOnly = 1; // Determines if only API orders should be returned or if TWS submitted orders should be included.
 }

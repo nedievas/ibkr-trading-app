@@ -26,8 +26,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountValue {
-    optional string key = 1;
-    optional string value = 2;
-    optional string currency = 3;
-    optional string accountName = 4;
+    optional string key = 1; // The value being updated.
+    optional string value = 2; // Representative information for a given Key.
+    optional string currency = 3; // The underlying's currency.
+    optional string accountName = 4; // The account identifier.
 }

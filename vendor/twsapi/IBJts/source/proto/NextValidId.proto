@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message NextValidId {
-    optional int32 orderId = 1;
+    optional int32 orderId = 1; // The API client's order id.
 }

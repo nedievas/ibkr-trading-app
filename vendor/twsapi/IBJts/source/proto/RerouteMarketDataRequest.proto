@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message RerouteMarketDataRequest {
-    optional int32 reqId = 1;
-    optional int32 conId = 2;
-	optional string exchange = 3;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int32 conId = 2; // The unique IB contract identifier.
+	optional string exchange = 3; // The destination exchange.
 }

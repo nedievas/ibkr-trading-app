@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickSize {
-    optional int32 reqId = 1;
-    optional int32 tickType = 2;
-    optional string size = 3;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int32 tickType = 2; // Type of data the tick represents.
+    optional string size = 3; // Represents volume of the order data.
 }

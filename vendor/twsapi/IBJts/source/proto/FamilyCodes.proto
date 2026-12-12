@@ -28,5 +28,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message FamilyCodes {
-	repeated FamilyCode familyCodes = 1;
+	repeated FamilyCode familyCodes = 1; // Unique family codes array of accountIds.
 }

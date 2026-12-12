@@ -5,6 +5,7 @@
 #include "ui/RecentSymbols.h"
 #include "ui/FuturesMonths.h"
 #include "ui/TradingShortcuts.h"
+#include "ui/EarlySession.h"
 #include "core/services/ChartAnalysis.h"
 #include "core/services/OrderEdit.h"
 #include "core/services/state-io.h"
@@ -447,6 +448,7 @@ void TradingWindow::SerializeSettings(core::services::StateBlock& b) const {
     SetInt   (b, "DEFAULT_TYPE",      m_typeIdx);
     SetInt   (b, "DEFAULT_TIF",       m_tifIdx);
     SetBool  (b, "DEFAULT_OUTSIDE_RTH", m_outsideRth);
+    SetBool  (b, "DEFAULT_INCLUDE_EARLY", m_includeEarly);
 }
 
 void TradingWindow::ApplySettings(const core::services::StateBlock& b) {
@@ -494,6 +496,7 @@ void TradingWindow::ApplySettings(const core::services::StateBlock& b) {
     m_typeIdx     = GetInt (b, "DEFAULT_TYPE",        m_typeIdx,     0, 12);
     m_tifIdx      = GetInt (b, "DEFAULT_TIF",         m_tifIdx,      0, 6);
     m_outsideRth  = GetBool(b, "DEFAULT_OUTSIDE_RTH", m_outsideRth);
+    m_includeEarly = GetBool(b, "DEFAULT_INCLUDE_EARLY", m_includeEarly);
     // A default saved as OVERNIGHT (retired by IB on 6 Dec 2026) becomes DAY +
     // Outside RTH, which covers the same hours.
     if (m_tifIdx == static_cast<int>(core::TimeInForce::Overnight)) {
@@ -656,6 +659,7 @@ void TradingWindow::PlaceDomOrder(bool isBuy, double price) {
     o.quantity    = qty;
     o.limitPrice  = price;
     o.outsideRth  = m_outsideRth;
+    o.includeEarly = m_earlyActive;
     o.status      = core::OrderStatus::Working;
     o.submittedAt = std::time(nullptr);
     o.updatedAt   = o.submittedAt;
@@ -1865,6 +1869,9 @@ void TradingWindow::DrawOrderEntry() {
                 "Requires a limit price — market orders are rejected\n"
                 "outside regular trading hours by IB.");
     }
+    if (ui::EarlyEligible(m_symbol)) ImGui::SameLine();
+    m_earlyActive = ui::DrawIncludeEarlyCheckbox(m_includeEarly, m_symbol, rthLocked,
+                                                 "Include Early##twearly");
 
     ImGui::Spacing();
     ImGui::Separator();
@@ -2080,6 +2087,11 @@ void TradingWindow::DrawConfirmationPopup() {
             ImGui::TextUnformatted("Outside RTH: YES");
             ImGui::PopStyleColor();
         }
+        if (m_earlyActive) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.85f, 0.2f, 1.0f));
+            ImGui::TextUnformatted("Include Early: YES (20:00-21:00 ET)");
+            ImGui::PopStyleColor();
+        }
 
         double refP   = (m_typeIdx >= 1 && lmt > 0) ? lmt : m_midPrice;
         double estVal = qty * refP * Mult();
@@ -2207,6 +2219,7 @@ void TradingWindow::SubmitOrder() {
     o.tif         = static_cast<core::TimeInForce>(m_tifIdx);
     o.quantity    = std::atof(m_qtyBuf);
     o.outsideRth  = m_outsideRth;
+    o.includeEarly = m_earlyActive;
     o.exchange    = (m_exchangeIdx < (int)m_exchangeList.size())
                     ? m_exchangeList[m_exchangeIdx] : "SMART";
     o.status      = core::OrderStatus::Working;

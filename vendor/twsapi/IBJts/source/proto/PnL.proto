@@ -26,8 +26,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message PnL {
-    optional int32 reqId = 1;
-    optional double dailyPnL = 2;
-    optional double unrealizedPnL = 3;
-    optional double realizedPnL = 4;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional double dailyPnL = 2; // Current day's total profit and loss.
+    optional double unrealizedPnL = 3; // Unrealized profit and loss for the current day's trading session.
+    optional double realizedPnL = 4; // Daily realized profit and loss on the position.
 }

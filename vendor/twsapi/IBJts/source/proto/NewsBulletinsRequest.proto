@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message NewsBulletinsRequest {
-	optional bool allMessages = 1;
+	optional bool allMessages = 1; // Indicate if all bulletins should be returned.
 }

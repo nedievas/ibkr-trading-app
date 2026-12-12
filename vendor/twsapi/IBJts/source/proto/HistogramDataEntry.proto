@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistogramDataEntry {
-    optional double price = 1;
-	optional string size = 2;
+    optional double price = 1; // The price of the histogram event.
+	optional string size = 2; // Represents volume of the order data.
 }

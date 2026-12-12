@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ContractDescription {
-    optional Contract contract = 1;
-	repeated string derivativeSecTypes = 2;
+    optional Contract contract = 1; // Contract object containing defining characteristics for ticker.
+	repeated string derivativeSecTypes = 2; // Comma-separated list of available derivative security types.
 }

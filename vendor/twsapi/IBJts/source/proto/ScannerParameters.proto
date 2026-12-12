@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ScannerParameters {
-    optional string xml = 1;
+    optional string xml = 1; // String Representation of an XML document.
 }

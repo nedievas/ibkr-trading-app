@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SmartComponentsRequest {
-    optional int32 reqId = 1;
-    optional string bboExchange = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional string bboExchange = 2; // Identifier for the exchange with the best bid and offer.
 }

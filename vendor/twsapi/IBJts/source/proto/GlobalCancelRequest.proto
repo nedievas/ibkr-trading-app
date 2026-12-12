@@ -28,5 +28,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message GlobalCancelRequest {
-    optional OrderCancel orderCancel = 1;
+    optional OrderCancel orderCancel = 1; // An OrderCancel object that can receive the manualOrderCancelTime, manualOrderIndicator, and extOperator fields. See [OrderCancel](https://www.interactivebrokers.com/docs/tws-api/ref/order-cancel) for more insight on the OrderCancel class.
 }

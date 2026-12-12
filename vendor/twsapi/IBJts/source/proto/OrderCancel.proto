@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message OrderCancel {
-    optional string manualOrderCancelTime = 1;
-    optional string extOperator = 2;
-    optional int32 manualOrderIndicator = 3;
+    optional string manualOrderCancelTime = 1; // Used by brokers and advisors when manually entering an order cancellation request. Format should be "YYYYMMDD-HH:mm:ss" using UTC as the timezone value.
+    optional string extOperator = 2; // Following [CME Rule 576](https://www.cmegroup.com/rulebook/files/cme-group-Rule-576.pdf), the ExtOperator field will signify the unique API operator at the time of trading for order management.
+    optional int32 manualOrderIndicator = 3; // Following [CME Rule 576](https://www.cmegroup.com/rulebook/files/cme-group-Rule-576.pdf), the ManualOrderIndicator field will signify if an order is manual (1) or automated (0).
 }

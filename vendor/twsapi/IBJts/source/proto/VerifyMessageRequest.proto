@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message VerifyMessageRequest {
-	optional string apiData = 1;
+	optional string apiData = 1; // Displays data coming from a third party resource.
 }

@@ -26,9 +26,9 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SecDefOptParamsRequest {
-    optional int32 reqId = 1;
-	optional string underlyingSymbol = 2;
-	optional string futFopExchange = 3;
-	optional string underlyingSecType = 4;
-    optional int32 underlyingConId = 5;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional string underlyingSymbol = 2; // Symbol of the underlying contract.
+	optional string futFopExchange = 3; // The exchange on which the returned options are trading. Can be set to the empty string "" for all exchanges.
+	optional string underlyingSecType = 4; // Security or Asset type of the underlying contract.
+    optional int32 underlyingConId = 5; // IBKR Contract Identifier of the underlying contract.
 }

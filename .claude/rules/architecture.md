@@ -447,7 +447,7 @@ The `DrawOrderImpactBadge` uses `m_firstPrice` (locked entry) as the fill-price 
 
 The confirmation popup (when `Transmit Instantly` is off or Ctrl+click) renders all three legs with computed R:R; the Confirm button fires the entry and the on-fill handler then dispatches STP+TP. Cancel/Escape clears `m_isBracketConfirm` / `m_bracketStopPrice` / `m_bracketTpPrice` and the dual-price phase state.
 
-`core::TimeInForce` keeps `Overnight` so an order read back from IB still shows, but IB retired it on 6 Dec 2026: the lists offer only `core::kSelectableTIFs` (DAY / GTC / IOC / FOK / OPG; the chart DAY / GTC / OPG) and `PlaceOrder` sends an OVERNIGHT order as DAY + Outside RTH. The OVERNIGHT venue is dropped from the routing lists (`RoutableExchange`, main.cpp).
+`core::TimeInForce` keeps `Overnight` so an order read back from IB still shows, but IB retired it on 6 Dec 2026: the lists offer only `core::kSelectableTIFs` (DAY / GTC / IOC / FOK / OPG; the chart DAY / GTC / OPG) and `PlaceOrder` sends an OVERNIGHT order as DAY + Outside RTH. The OVERNIGHT venue is dropped from the routing lists (`RoutableExchange`, main.cpp). IB's EARLY session (20:00-21:00 ET) is `core::Order::includeEarly`, not a TIF: the **Include Early** checkbox (`ui/EarlySession.h`, beside Outside RTH in the Order Book and the chart trade panel, stocks only) is enabled only while `IbSupportsEarly()` (main.cpp: the Gateway's server version is 228+), and `PlaceOrder` sends the flag only then; the Orders Ext RTH column shows `E` / `Y+E`.
 
 `core::OrderStatus` enum: `Pending, Working, PartialFill, Filled, Cancelled, Rejected, PendingCancel`
 - `PendingCancel` maps to IB string `"PendingCancel"` and renders as `"CANCELLING"` in the UI

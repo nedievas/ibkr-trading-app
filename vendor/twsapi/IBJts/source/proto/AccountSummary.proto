@@ -26,9 +26,9 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountSummary {
-    optional int32 reqId = 1;
-	optional string account = 2;
-	optional string tag = 3;
-	optional string value = 4;
-	optional string currency = 5;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional string account = 2; // The IBKR account identifier to affiliate the request with.
+	optional string tag = 3; // Unique tag indicating return data.
+	optional string value = 4; // Representative information for a given Key.
+	optional string currency = 5; // The underlying's currency.
 }

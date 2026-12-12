@@ -224,6 +224,8 @@ struct Order
 	std::vector<std::shared_ptr<OrderCondition>> conditions;
 	bool conditionsCancelOrder = false;
 	bool conditionsIgnoreRth = false;
+	bool conditionsIncludeOvernight = false; // deprecated, use conditionsIncludeEarly
+	bool conditionsIncludeEarly = false;
 
 	// ext operator
 	std::string extOperator = "";
@@ -267,7 +269,8 @@ struct Order
 	std::string customerAccount = "";
 	bool professionalCustomer = false;
 	std::string bondAccruedInterest = "";
-	bool includeOvernight = false;
+	bool includeOvernight = false; // deprecated, use includeEarly
+	bool includeEarly = false;
 	int manualOrderIndicator = UNSET_INTEGER;
 	std::string submitter = "";
 	bool postOnly = false;

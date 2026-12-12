@@ -30,11 +30,11 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickByTickData {
-    optional int32 reqId = 1;
-    optional int32 tickType = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int32 tickType = 2; // Type of data the tick represents.
 	oneof tick {
-		HistoricalTickLast historicalTickLast = 3;
-		HistoricalTickBidAsk historicalTickBidAsk = 4;
-		HistoricalTick historicalTickMidPoint = 5;
+		HistoricalTickLast historicalTickLast = 3; // Requesting the last trade price.
+		HistoricalTickBidAsk historicalTickBidAsk = 4; // Requesting bid and ask data.
+		HistoricalTick historicalTickMidPoint = 5; // Requesting the midpoint between bid and ask values.
 	}
 }

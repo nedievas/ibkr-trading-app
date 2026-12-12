@@ -30,8 +30,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message PlaceOrderRequest {
-    optional int32 orderId = 1;
-    optional Contract contract = 2;
-    optional Order order = 3;
-    optional AttachedOrders attachedOrders = 4;
+    optional int32 orderId = 1; // The API client's order id.
+    optional Contract contract = 2; // Contract object containing defining characteristics for ticker.
+    optional Order order = 3; // The currently active Order.
+    optional AttachedOrders attachedOrders = 4; // Attached Take Profit and Stop Loss order identifiers.
 }

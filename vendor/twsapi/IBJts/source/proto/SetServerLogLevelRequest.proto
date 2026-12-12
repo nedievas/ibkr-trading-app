@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SetServerLogLevelRequest {
-    optional int32 logLevel = 1;
+    optional int32 logLevel = 1; // Internal use. Declare level of logging from server.
 }

@@ -198,13 +198,16 @@ const int MIN_SERVER_VER_FRACTIONAL_LAST_SIZE            = 222;
 const int MIN_SERVER_VER_HEDGE_MAX_SIZE                  = 223;
 const int MIN_SERVER_VER_USE_PRECISION_FROM_SEC_DEF      = 224;
 const int MIN_SERVER_VER_ODD_LOT_BID_ASK_QUOTES          = 225;
+const int UNIFIED_VERSION_COND_ORDER_WITH_OVERNIGHT_PARAM = 226;
+const int UNIFIED_VERSION_COMBO_IMPLIED_BID_ASK           = 227;
+const int UNIFIED_VERSION_EARLY_SESSION                   = 228;
 
 
 /* 100+ messaging */
 // 100 = enhanced handshake, msg length prefixes
 
 const int MIN_CLIENT_VER = 100;
-const int MAX_CLIENT_VER = MIN_SERVER_VER_ODD_LOT_BID_ASK_QUOTES;
+const int MAX_CLIENT_VER = UNIFIED_VERSION_EARLY_SESSION;
 
 enum IncomingMsgId : int {
     TICK_PRICE                               = 1,

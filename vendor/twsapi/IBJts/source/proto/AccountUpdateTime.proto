@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountUpdateTime {
-    optional string timeStamp = 1;
+    optional string timeStamp = 1; // Epoch timestamp of the response.
 }

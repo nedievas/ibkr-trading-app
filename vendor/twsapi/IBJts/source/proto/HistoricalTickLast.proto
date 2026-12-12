@@ -28,10 +28,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistoricalTickLast {
-    optional int64 time = 1;
-	optional TickAttribLast tickAttribLast = 2;
-    optional double price = 3;
-    optional string size = 4;
-    optional string exchange = 5;
-    optional string specialConditions = 6;
+    optional int64 time = 1; // The UNIX timestamp of the historical tick.
+	optional TickAttribLast tickAttribLast = 2; // Tick attribs of historical last tick.
+    optional double price = 3; // The last price of the historical tick.
+    optional string size = 4; // The last size of the historical tick.
+    optional string exchange = 5; // The source exchange of the historical tick.
+    optional string specialConditions = 6; // The conditions of the historical tick. Refer to [Trade Conditions](https://www.interactivebrokers.com/en/index.php?f=7235) page for more details.
 }

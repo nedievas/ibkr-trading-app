@@ -26,9 +26,9 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickPrice {
-    optional int32 reqId = 1;
-    optional int32 tickType = 2;
-    optional double price = 3;
-    optional string size = 4;
-    optional int32 attrMask = 5;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int32 tickType = 2; // Type of data the tick represents.
+    optional double price = 3; // The order's price.
+    optional string size = 4; // Represents volume of the order data.
+    optional int32 attrMask = 5; // Defines TickAttrib.canAutoExecute.
 }

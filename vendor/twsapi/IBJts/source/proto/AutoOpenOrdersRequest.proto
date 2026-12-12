@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AutoOpenOrdersRequest {
-    optional bool autoBind = 1;
+    optional bool autoBind = 1; // If set to true, the newly created orders will be assigned an API order ID and implicitly associated with this client. If set to false, future orders will continue to bind to original client ID.
 }

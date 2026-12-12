@@ -70,7 +70,11 @@ struct OrderState {
 		initMarginAfterOutsideRTH(UNSET_DOUBLE),
 		maintMarginAfterOutsideRTH(UNSET_DOUBLE),
 		equityWithLoanAfterOutsideRTH(UNSET_DOUBLE),
-		suggestedSize(UNSET_DECIMAL)
+		suggestedSize(UNSET_DECIMAL),
+		averagePrice(UNSET_DOUBLE),
+		submittedQuantity(UNSET_DECIMAL),
+		currentPrice(UNSET_DOUBLE),
+		scaleProgress(UNSET_INTEGER)
 	{}
 
 	std::string status;
@@ -106,6 +110,19 @@ struct OrderState {
 
 	std::string completedTime;
 	std::string completedStatus;
+	double averagePrice;
+	Decimal submittedQuantity;
+	double currentPrice;
+	std::string brokerToClientAssignedNumber;
+	std::string exchangeToFund;
+	std::string recentSubmitModifyTime;
+	std::string submitTime;
+	std::string routingStrategy;
+	std::string assignedTo;
+	std::string trailingKey;
+	std::string crossType;
+	std::string ticketOwnerSession;
+	int scaleProgress;
 };
 
 #endif

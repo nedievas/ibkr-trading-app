@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message StartApiRequest {
-    optional int32 clientId = 1;
-    optional string optionalCapabilities = 2;
+    optional int32 clientId = 1; // The API client id which placed the order.
+    optional string optionalCapabilities = 2; // Additional behavior triggers when connecting the API.
 }

@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SoftDollarTiers {
-    optional int32 reqId = 1;
-	repeated SoftDollarTier softDollarTiers = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	repeated SoftDollarTier softDollarTiers = 2; // Financial Advisor commission tiers.
 }

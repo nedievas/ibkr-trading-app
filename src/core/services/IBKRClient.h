@@ -222,6 +222,10 @@ public:
     // returns false. Used by the login screen's Esc-to-cancel.
     void AbortConnect();
     bool IsConnected() const;
+    // The Gateway's server version (0 until connected). 228+ takes an order's
+    // includeEarly flag (IB's EARLY session, 20:00-21:00 ET, US stocks).
+    int  ServerVersion() const { return m_serverVersion.load(); }
+    bool SupportsIncludeEarly() const { return ServerVersion() >= UNIFIED_VERSION_EARLY_SESSION; }
 
     // ── Outgoing requests ─────────────────────────────────────────────────
     void ReqHistoricalData(int reqId, const std::string& symbol,
@@ -556,6 +560,7 @@ private:
     // ── IB API handles ────────────────────────────────────────────────────
     EReaderOSSignal          m_signal;
     EClientSocket*           m_client;
+    std::atomic<int>         m_serverVersion{0};   // set in nextValidId
     std::unique_ptr<EReader> m_reader;
     std::thread              m_readerThread;
     std::atomic<bool>        m_running{false};

@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistoricalData {
-    optional int32 reqId = 1;
-	repeated HistoricalDataBar historicalDataBars = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	repeated HistoricalDataBar historicalDataBars = 2; // An array of HistoricalDataBar objects.
 }

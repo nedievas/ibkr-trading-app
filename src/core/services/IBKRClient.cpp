@@ -611,6 +611,15 @@ void IBKRClient::PlaceOrder(const ::core::Order& o) {
         static constexpr const char* kTIFs[] = {"DAY", "GTC", "IOC", "FOK", "DAY", "OPG"};
         ibOrder.tif = kTIFs[static_cast<int>(o.tif)];
         if (o.tif == ::core::TimeInForce::Overnight) ibOrder.outsideRth = true;
+        // EARLY (20:00-21:00 ET) is a flag, not a TIF. The API refuses the
+        // order when the Gateway is older than server version 228, so the
+        // flag is only sent to one that takes it; futures have no EARLY.
+        if (o.includeEarly) {
+            const bool stock = c.secType == "STK";
+            if (stock && SupportsIncludeEarly()) ibOrder.includeEarly = true;
+            else std::fprintf(stderr, "[placeOrder %d] includeEarly dropped (%s)\n", o.orderId,
+                              stock ? "Gateway too old" : "not a stock");
+        }
 
         // Price fields per order type
         switch (o.type) {
@@ -1049,6 +1058,10 @@ void IBKRClient::connectionClosed() {
 
 void IBKRClient::nextValidId(OrderId orderId) {
     // nextValidId signals that the connection is fully ready
+    const int sv = m_client->EClient::serverVersion();
+    if (sv != m_serverVersion.exchange(sv))
+        std::fprintf(stderr, "[ib] server version %d (EARLY session orders %s)\n", sv,
+                     sv >= UNIFIED_VERSION_EARLY_SESSION ? "supported" : "need a newer Gateway");
     Push(MsgNextOrderId{static_cast<int>(orderId)});
     Push(MsgConnection{true, "Connected"});
 }
@@ -1483,6 +1496,7 @@ void IBKRClient::openOrder(OrderId orderId, const Contract& c,
     order.trailStopPrice  = (o.trailStopPrice  != UNSET_DOUBLE) ? o.trailStopPrice  : 0.0;
     order.lmtPriceOffset  = (o.lmtPriceOffset  != UNSET_DOUBLE) ? o.lmtPriceOffset  : 0.0;
     order.outsideRth      = o.outsideRth;
+    order.includeEarly    = o.includeEarly;
 
     // Preserve OCA / parent / routing fields so g_liveOrders stays accurate
     // for in-place modifications. Without these, modifying a bracket STP/TP

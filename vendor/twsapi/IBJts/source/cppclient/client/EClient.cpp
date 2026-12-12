@@ -2576,6 +2576,21 @@ std::string EClient::validateOrderParameters(const protobuf::Order& order)
         }
     }
 
+    if (m_serverVersion < UNIFIED_VERSION_COND_ORDER_WITH_OVERNIGHT_PARAM) {
+        if (order.has_conditionsincludeovernight()) {
+            return "conditionsIncludeOvernight";
+        }
+    }
+
+    if (m_serverVersion < UNIFIED_VERSION_EARLY_SESSION) {
+        if (order.has_includeearly()) {
+            return "includeEarly";
+        }
+        if (order.has_conditionsincludeearly()) {
+            return "conditionsIncludeEarly";
+        }
+    }
+
     return "";
 }
 

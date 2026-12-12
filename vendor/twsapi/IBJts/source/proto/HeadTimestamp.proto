@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HeadTimestamp {
-    optional int32 reqId = 1;
-	optional string headTimestamp = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional string headTimestamp = 2; // Value identifying earliest data date.
 }

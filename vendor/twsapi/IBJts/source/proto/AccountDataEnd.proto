@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountDataEnd {
-    optional string accountName = 1;
+    optional string accountName = 1; // The account identifier.
 }

@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistogramData {
-    optional int32 reqId = 1;
-	repeated HistogramDataEntry histogramDataEntries = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	repeated HistogramDataEntry histogramDataEntries = 2; // The number of histogram data points returned.
 }

@@ -1,3 +1,4 @@
+#include "ui/EarlySession.h"
 #include "ui/UiScale.h"
 #include "ui/windows/ChartWindow.h"
 #include "ui/SymbolSearch.h"
@@ -2272,6 +2273,9 @@ void ChartWindow::DrawTradePanel() {
             "With DAY it works until the end of after-hours.\n"
             "Use a limit price - IB holds market orders until the open.");
     }
+    if (ui::EarlyEligible(m_symbol)) row.item(FlexRow::checkboxW("Include Early"), 10);
+    m_earlyActive = ui::DrawIncludeEarlyCheckbox(m_includeEarly, m_symbol, rthDisabled,
+                                                 "Include Early##cearly");
 
     // ── TIF ─────────────────────────────────────────────────────────────────
     bool tifLocked = kOrderTypes[m_orderTypeIdx].tifLocked;
@@ -2398,6 +2402,7 @@ void ChartWindow::DrawTradePanel() {
         o.quantity   = static_cast<double>(m_orderQty);
         o.tif        = ot.tifLocked ? core::TimeInForce::Day : kTIFEnum[m_tifIdx];
         o.outsideRth = !ot.noRth && m_outsideRth;
+        o.includeEarly = !ot.noRth && m_earlyActive;
         o.exchange   = (m_exchangeIdx < (int)m_exchangeList.size())
                        ? m_exchangeList[m_exchangeIdx] : "SMART";
         switch (ot.coreType) {
@@ -2663,6 +2668,11 @@ void ChartWindow::DrawConfirmPopup() {
     if (o.outsideRth) {
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.85f, 0.20f, 1.0f));
         ImGui::TextUnformatted("Outside RTH: YES");
+        ImGui::PopStyleColor();
+    }
+    if (o.includeEarly) {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.85f, 0.20f, 1.0f));
+        ImGui::TextUnformatted("Include Early: YES (20:00-21:00 ET)");
         ImGui::PopStyleColor();
     }
 
@@ -3727,6 +3737,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                 o.quantity   = static_cast<double>(m_orderQty);
                 o.tif        = otCur.tifLocked ? core::TimeInForce::Day : kTIFEnum[m_tifIdx];
                 o.outsideRth = !otCur.noRth && m_outsideRth;
+                o.includeEarly = !otCur.noRth && m_earlyActive;
                 o.limitPrice = entry;                    // first click = entry LMT
 
                 if (m_transmitInstantly) {
@@ -3809,6 +3820,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                     o.quantity   = static_cast<double>(m_orderQty);
                     o.tif        = otCur.tifLocked ? core::TimeInForce::Day : kTIFEnum[m_tifIdx];
                     o.outsideRth = !otCur.noRth && m_outsideRth;
+                    o.includeEarly = !otCur.noRth && m_earlyActive;
                     if (firstIsAux) {
                         o.auxPrice   = m_firstPrice;
                         o.limitPrice = cursorPrice;
@@ -3860,6 +3872,7 @@ void ChartWindow::DrawOverlays(double /*step*/) {
                     o.quantity   = static_cast<double>(m_orderQty);
                     o.tif        = ot.tifLocked ? core::TimeInForce::Day : kTIFEnum[m_tifIdx];
                     o.outsideRth = !ot.noRth && m_outsideRth;
+                    o.includeEarly = !ot.noRth && m_earlyActive;
                     switch (ot.coreType) {
                         case core::OrderType::Stop: o.stopPrice  = cursorPrice; break;
                         case core::OrderType::MIT:  o.auxPrice   = cursorPrice; break;

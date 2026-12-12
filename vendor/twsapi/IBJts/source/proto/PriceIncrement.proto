@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message PriceIncrement {
-    optional double lowEdge = 1;
-    optional double increment = 2;
+    optional double lowEdge = 1; // The minimum value for triggering the affiliate increment.
+    optional double increment = 2; // The change in price or size value.
 }

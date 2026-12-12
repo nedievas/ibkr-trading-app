@@ -29,6 +29,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ApiConfig {
-    optional ApiPrecautionsConfig precautions = 1;
-    optional ApiSettingsConfig settings = 2;
+    optional ApiPrecautionsConfig precautions = 1; // Proto object containing API Precaution settings.
+    optional ApiSettingsConfig settings = 2; // Represents an ApiSettingsConfig object to be submitted with the API Config.
 }

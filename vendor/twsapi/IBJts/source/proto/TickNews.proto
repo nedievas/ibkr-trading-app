@@ -26,10 +26,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickNews {
-    optional int32 reqId = 1;
-    optional int64 timestamp = 2;
-    optional string providerCode = 3;
-    optional string articleId = 4;
-    optional string headline = 5;
-    optional string extraData = 6;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int64 timestamp = 2; // Epoch timestamp of the response.
+    optional string providerCode = 3; // News provider code based on requested data.
+    optional string articleId = 4; // Identifier used to track the news article. See [EClient.reqNewsArticle](/tws-api/doc/news/news-articles/request-news-articles) for more details.
+    optional string headline = 5; // Headline of the provided news article.
+    optional string extraData = 6; // Returns any additional data available about the article.
 }

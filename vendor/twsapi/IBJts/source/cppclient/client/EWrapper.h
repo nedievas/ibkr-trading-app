@@ -225,6 +225,8 @@ enum TickType { BID_SIZE, BID, ASK, ASK_SIZE, LAST, LAST_SIZE,
 				ODD_LOT_ASK_SIZE,
 				ODD_LOT_BID_EXCH,
 				ODD_LOT_ASK_EXCH,
+				COMBO_IMPLIED_BID = 112,
+				COMBO_IMPLIED_ASK,
 				NOT_SET };
 
 typedef std::map<int, std::tuple<std::string, char>> SmartComponentsMap;
@@ -232,7 +234,7 @@ typedef std::vector<HistogramEntry> HistogramDataVector;
 
 
 inline bool isPrice( TickType tickType) {
-	return tickType == BID || tickType == ASK || tickType == LAST || tickType == DELAYED_BID || tickType == DELAYED_ASK || tickType == DELAYED_LAST || tickType == ODD_LOT_BID || tickType == ODD_LOT_ASK;
+	return tickType == BID || tickType == ASK || tickType == LAST || tickType == DELAYED_BID || tickType == DELAYED_ASK || tickType == DELAYED_LAST || tickType == ODD_LOT_BID || tickType == ODD_LOT_ASK || tickType == COMBO_IMPLIED_BID || tickType == COMBO_IMPLIED_ASK;
 }
 
 struct Contract;

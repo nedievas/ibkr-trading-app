@@ -28,10 +28,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message UpdateConfigResponse {
-    optional int32 reqId = 1;
-    optional string status = 2;
-    optional string message = 3;
-    repeated string changedFields = 4;
-    repeated string errors = 5;
-    repeated UpdateConfigWarning warnings = 6;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional string status = 2; // Current status of the order.
+    optional string message = 3; // The news bulletin context.
+    repeated string changedFields = 4; // All fields changed from the UpdateConfigRequest.
+    repeated string errors = 5; // Proto path that failed to update.
+    repeated UpdateConfigWarning warnings = 6; // Object containing detailed warnings about setting modification.
 }

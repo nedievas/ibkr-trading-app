@@ -477,6 +477,8 @@ private:
     // ---- Trade panel state --------------------------------------------------
     int         m_orderTypeIdx = 1;       // index into kOrderTypes[] (1 = Limit)
     bool        m_outsideRth   = false;   // fill outside RTH (pre-market / after-hours)
+    bool        m_includeEarly = false;   // also IB's EARLY session (stocks, server 228+)
+    bool        m_earlyActive  = false;   // m_includeEarly and usable this frame
     int         m_tifIdx       = 0;       // 0=DAY,1=GTC,2=OPG
     int         m_exchangeIdx  = 0;
     std::vector<std::string> m_exchangeList = {"SMART"};

@@ -26,11 +26,11 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SecDefOptParameter {
-    optional int32 reqId = 1;
-	optional string exchange = 2;
-    optional int32 underlyingConId = 3;
-	optional string tradingClass = 4;
-	optional string multiplier = 5;
-	repeated string expirations = 6;
-	repeated double strikes = 7;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional string exchange = 2; // The destination exchange.
+    optional int32 underlyingConId = 3; // IBKR Contract Identifier of the underlying contract.
+	optional string tradingClass = 4; // The trading class name for this contract. Available in TWS contract description window as well. For example, weekly S&P options are "SPXW" compared to the monthly contract which uses "SPX".
+	optional string multiplier = 5; // The instrument's multiplier (i.e. options, futures).
+	repeated string expirations = 6; // A list of the expiries for the options of this underlying on this exchange.
+	repeated double strikes = 7; // The list of strikes for the given contract.
 }

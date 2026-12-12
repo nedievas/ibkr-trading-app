@@ -76,6 +76,7 @@ void OrdersWindow::SerializeHistory(std::vector<core::services::StateBlock>& out
         SetDouble(b, "STP",    o.stopPrice);
         SetDouble(b, "AUX",    o.auxPrice);
         SetBool  (b, "EXT",    o.outsideRth);
+        if (o.includeEarly) SetBool(b, "EARLY", true);
         SetDouble(b, "FILLED", o.filledQty);
         SetDouble(b, "AVG",    o.avgFillPrice);
         SetDouble(b, "COMM",   o.commission);
@@ -122,6 +123,7 @@ void OrdersWindow::LoadHistory(const std::vector<core::services::StateBlock>& bl
         o.stopPrice    = GetDouble(b, "STP",    0.0, 0.0, 1e12);
         o.auxPrice     = GetDouble(b, "AUX",    0.0, -1e12, 1e12);
         o.outsideRth   = GetBool  (b, "EXT",    false);
+        o.includeEarly = GetBool  (b, "EARLY",  false);
         o.filledQty    = GetDouble(b, "FILLED", 0.0, 0.0, 1e12);
         o.avgFillPrice = GetDouble(b, "AVG",    0.0, 0.0, 1e12);
         // Rows saved before 1.5.64 can hold IB's "unset" marker (DBL_MAX).
@@ -1202,13 +1204,19 @@ void OrdersWindow::DrawOrderRow(core::Order& o, bool showCancel) {
 
     // 9 — Ext RTH
     ImGui::TableSetColumnIndex(9);
-    if (o.outsideRth)
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 0.85f, 1.0f, 1.0f));
-    ImGui::TextUnformatted(o.outsideRth ? "Y" : "—");
-    if (o.outsideRth) {
-        ImGui::PopStyleColor();
-        if (ImGui::IsItemHovered())
-            ImGui::SetTooltip("Outside Regular Trading Hours allowed");
+    {
+        const bool ext = o.outsideRth || o.includeEarly;
+        if (ext)
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 0.85f, 1.0f, 1.0f));
+        ImGui::TextUnformatted(o.includeEarly ? (o.outsideRth ? "Y+E" : "E")
+                                              : (o.outsideRth ? "Y" : "—"));
+        if (ext) {
+            ImGui::PopStyleColor();
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("%s%s%s", o.outsideRth ? "Outside Regular Trading Hours allowed" : "",
+                                  o.outsideRth && o.includeEarly ? "\n" : "",
+                                  o.includeEarly ? "Includes IB's EARLY session (20:00-21:00 ET)" : "");
+        }
     }
 
     // 10 — Filled qty

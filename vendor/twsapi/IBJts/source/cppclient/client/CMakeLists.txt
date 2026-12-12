@@ -17,7 +17,7 @@
 
 file(GLOB SOURCES "*.cpp")
 file(GLOB HEADERS "*.h")
-set(twsapi_VERSION 9.79.02)
+set(twsapi_VERSION 1053.01)
 add_library(twsapi SHARED ${SOURCES})
 # On Windows (including MinGW), link against Winsock 2
 if( WIN32 )

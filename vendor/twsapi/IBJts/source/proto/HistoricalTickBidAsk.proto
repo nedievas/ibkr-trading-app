@@ -28,10 +28,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistoricalTickBidAsk {
-    optional int64 time = 1;
-	optional TickAttribBidAsk tickAttribBidAsk = 2;
-    optional double priceBid = 3;
-    optional double priceAsk = 4;
-    optional string sizeBid = 5;
-    optional string sizeAsk = 6;
+    optional int64 time = 1; // The UNIX timestamp of the historical tick.
+	optional TickAttribBidAsk tickAttribBidAsk = 2; // Unique attributes of the tick data.
+    optional double priceBid = 3; // Buy side price of the order.
+    optional double priceAsk = 4; // Sell side price of the order.
+    optional string sizeBid = 5; // Number of shares in the buy side.
+    optional string sizeAsk = 6; // Number of shares in the sell side.
 }

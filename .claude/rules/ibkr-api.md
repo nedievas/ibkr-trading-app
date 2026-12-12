@@ -2,7 +2,7 @@
 
 ## TWS API Location
 - Sources: `vendor/twsapi/IBJts/source/cppclient/client/`
-- Version: 10.49.01 (see `vendor/TWSAPI_VERSION`)
+- Version: 10.53.01 (see `vendor/TWSAPI_VERSION`; upgrade steps there - IB ships an install4j installer now, no zip)
 
 ## Known API Quirks — Never Get These Wrong
 
@@ -11,6 +11,9 @@
 - `IBKRClient.h` includes the IB API headers, so `::Bar` is visible inside the `core::services` namespace
 - Connection readiness is signaled by `nextValidId()` — NOT `connectAck()`
 - `EReader` registers itself with the socket, and both `eDisconnect()` and `~EReader` join its thread. Before destroying the reader call `registerEReader(nullptr)` so the thread is joined once (`IBKRClient::Disconnect`); `eConnect()` leaves a dangling registration that `Connect` clears
+
+- IB's EARLY session (US stocks, 20:00-21:00 ET) is the order flag `includeEarly`, not a TIF. The API refuses an order carrying it when the Gateway reports server version < 228 (`UNIFIED_VERSION_EARLY_SESSION`), so `PlaceOrder` sends it only when `SupportsIncludeEarly()`; the server version is logged at connect (`[ib] server version N`)
+- `EClientSocket::serverVersion(int, const char*)` hides the base getter: call `m_client->EClient::serverVersion()`
 
 ## Connection Ports
 

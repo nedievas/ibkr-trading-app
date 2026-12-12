@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message CancelOrderRequest {
-    optional int32 orderId = 1;
-    optional OrderCancel orderCancel = 2;
+    optional int32 orderId = 1; // The API client's order id.
+    optional OrderCancel orderCancel = 2; // An OrderCancel object that can receive the manualOrderCancelTime, manualOrderIndicator, and extOperator fields. See OrderCancel Reference for more insight on the [OrderCancel class](https://www.interactivebrokers.com/docs/tws-api/ref/order-cancel).
 }

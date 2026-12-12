@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message MarketRule {
-    optional int32 marketRuleId = 1;
-	repeated PriceIncrement priceIncrements = 2;
+    optional int32 marketRuleId = 1; // Market Rule ID requested.
+	repeated PriceIncrement priceIncrements = 2; // Returns the available price increments based on the market rule.
 }

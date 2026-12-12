@@ -28,5 +28,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message NewsProviders {
-	repeated NewsProvider newsProviders = 1;
+	repeated NewsProvider newsProviders = 1; // Unique array containing all available news sources.
 }

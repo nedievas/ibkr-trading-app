@@ -28,8 +28,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistogramDataRequest {
-    optional int32 reqId = 1;
-	optional Contract contract = 2;
-	optional bool useRTH = 3;
-	optional string timePeriod = 4;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional Contract contract = 2; // Contract object containing defining characteristics for ticker.
+	optional bool useRTH = 3; // Declare that the request should only include Regular Trading Hours. Extended trading hours will be excluded.
+	optional string timePeriod = 4; // Range of time covered by historgram.
 }

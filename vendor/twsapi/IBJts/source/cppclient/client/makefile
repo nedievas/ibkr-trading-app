@@ -16,17 +16,18 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 CXX=g++
-CXXFLAGS=-pthread -Wall -Wno-switch -Wpedantic -Wno-unused-function -std=c++11 -shared -fPIC
+PKG_CFLAGS=$(shell pkg-config --cflags protobuf)
+PKG_LIBS=$(shell pkg-config --libs protobuf)
+CXXFLAGS=$(PKG_CFLAGS) -pthread -Wall -Wno-switch -Wpedantic -Wno-unused-function -Wno-unused-result -std=c++17 -shared -fPIC
 ROOT_DIR=.
 BASE_SRC_DIR=${ROOT_DIR}
-PROTOBUF_DIR=$(BASE_SRC_DIR)/protobufUnix
+PROTOBUF_DIR=$(BASE_SRC_DIR)/protobuf
 INCLUDES=-I${ROOT_DIR} -I${PROTOBUF_DIR}
-LIB_DIR=lib
-LIB_NAME=libbid.so
+LIB_NAME=bid
 TARGET=libTwsSocketClient.so
 
 $(TARGET):
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $(BASE_SRC_DIR)/*.cpp ${PROTOBUF_DIR}/*.cc -L$(LIB_DIR) -l:$(LIB_NAME) -o$(TARGET) -lprotobuf
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $(BASE_SRC_DIR)/*.cpp ${PROTOBUF_DIR}/*.cc -l$(LIB_NAME) -o$(TARGET) $(PKG_LIBS)
 
 clean:
 	rm -f $(TARGET) *.o

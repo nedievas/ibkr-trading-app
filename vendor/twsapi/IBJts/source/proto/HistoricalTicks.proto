@@ -28,7 +28,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistoricalTicks {
-    optional int32 reqId = 1;
-	repeated HistoricalTick historicalTicks = 2;
-	optional bool isDone = 3;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	repeated HistoricalTick historicalTicks = 2; // A list of HistoricalTick objects.
+	optional bool isDone = 3; // Flag the end of historical data.
 }

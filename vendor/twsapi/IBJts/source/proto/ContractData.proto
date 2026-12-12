@@ -29,7 +29,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ContractData {
-    optional int32 reqId = 1;
-	optional Contract contract = 2;
-    optional ContractDetails contractDetails = 3;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional Contract contract = 2; // Contract object containing defining characteristics for ticker.
+    optional ContractDetails contractDetails = 3; // Object containing a Contract object along with related attributes for trading. See ContractDetails for more details.
 }

@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountDataRequest {
-	optional bool subscribe = 1;
-	optional string acctCode = 2;
+	optional bool subscribe = 1; // Indicate if data should be continuously returned.
+	optional string acctCode = 2; // Account code identifying the account to receive updates for.
 }

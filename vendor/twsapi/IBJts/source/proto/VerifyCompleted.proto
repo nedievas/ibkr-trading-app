@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message VerifyCompleted {
-	optional bool isSuccessful = 1;
-	optional string errorText = 2;
+	optional bool isSuccessful = 1; // States that verification succeeded.
+	optional string errorText = 2; // Failed verification text.
 }

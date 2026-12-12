@@ -26,8 +26,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AttachedOrders {
-    optional int32 slOrderId = 1;
-    optional string slOrderType = 2;
-    optional int32 ptOrderId = 3;
-    optional string ptOrderType = 4;
+    optional int32 slOrderId = 1; // Order identifier of the attached stop loss from presets.
+    optional string slOrderType = 2; // Order type for the attach stop loss from presets. Must be "PRESET".
+    optional int32 ptOrderId = 3; // Order ID for a preset profit taker order.
+    optional string ptOrderType = 4; // Order type for the profit take. Must be "PRESET".
 }

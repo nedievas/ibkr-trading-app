@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message CurrentTimeInMillis {
-    optional int64 currentTimeInMillis = 1;
+    optional int64 currentTimeInMillis = 1; // 13 digit timestamp indicating current Epoch timestamp with millisecond precision.
 }

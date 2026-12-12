@@ -26,8 +26,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountUpdatesMultiRequest {
-    optional int32 reqId = 1;
-    optional string account = 2;
-    optional string modelCode = 3;
-    optional bool ledgerAndNLV = 4;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional string account = 2; // The IBKR account identifier to affiliate the request with.
+    optional string modelCode = 3; // Financial advisor model portfolio code identifier. Individual accounts should pass an empty string.
+    optional bool ledgerAndNLV = 4; // Set as True if currency and net liquidation values should be delivered with updates. 
 }

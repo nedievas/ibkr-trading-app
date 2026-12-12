@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message FARequest {
-    optional int32 faDataType = 1;
+    optional int32 faDataType = 1; // Receive the faDataType value specified in the requestFA. See [FA Data Types](#fa-data-types).
 }

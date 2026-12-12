@@ -26,10 +26,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message PnLSingle {
-    optional int32 reqId = 1;
-    optional string position = 2;
-    optional double dailyPnL = 3;
-    optional double unrealizedPnL = 4;
-    optional double realizedPnL = 5;
-    optional double value = 6;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional string position = 2; // The number of shares held for the contract.
+    optional double dailyPnL = 3; // Current day's total profit and loss.
+    optional double unrealizedPnL = 4; // Unrealized profit and loss for the current day's trading session.
+    optional double realizedPnL = 5; // Daily realized profit and loss on the position.
+    optional double value = 6; // Representative information for a given Key.
 }

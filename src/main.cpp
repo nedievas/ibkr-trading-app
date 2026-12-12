@@ -598,6 +598,12 @@ double GetSelectedAccountEquity() {
     return g_PortfolioWindow->netLiquidation();
 }
 
+// External linkage: ui/EarlySession.h declares it for the Include Early
+// checkbox (Order Book, chart trade panel).
+bool IbSupportsEarly() {
+    return g_IBClient && g_IBClient->SupportsIncludeEarly();
+}
+
 // ----------------------------------------------------------------------------
 // Unguarded-position guard — Task C
 //

@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message FamilyCode {
-    optional string accountId = 1;
-    optional string familyCode = 2;
+    optional string accountId = 1; // The account identifier.
+    optional string familyCode = 2; // Account identifiers.
 }

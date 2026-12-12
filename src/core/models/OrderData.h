@@ -61,6 +61,7 @@ struct Order {
     double      trailStopPrice = 0.0;   // initial stop cap for TRAIL / TRAIL LIMIT (optional)
     double      lmtPriceOffset = 0.0;   // limit offset from trail stop for TRAIL LIMIT
     bool        outsideRth     = false; // allow pre/after-hours fills
+    bool        includeEarly   = false; // US stocks: also fill in IB's EARLY session (20:00-21:00 ET); needs server 228+
     std::string account;               // IB account code (required for multi-account / FA)
     std::string exchange;              // routing exchange; empty / "SMART" = IB smart routing
     // Full contract for non-stock orders (options, futures, indexes). An empty

@@ -55,5 +55,6 @@ static const CodeMsgPair FAIL_CREATE_SOCK(520, "Failed to create socket");
 static const CodeMsgPair INVALID_SYMBOL(579, "Invalid symbol in string - ");
 static const CodeMsgPair FA_PROFILE_NOT_SUPPORTED(585, "FA Profile is not supported anymore, use FA Group instead - ");
 static const CodeMsgPair ERROR_ENCODING_PROTOBUF(588, "Error encoding protobuf - ");
+static const CodeMsgPair ERROR_DECODING_PROTOBUF(594, "Error decoding protobuf message");
 
 #endif

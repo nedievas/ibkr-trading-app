@@ -122,7 +122,8 @@ const char* EDecoder::processTickPriceMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processTickPriceMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickPrice tickPriceProto;
-	tickPriceProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickPriceProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -191,7 +192,8 @@ const char* EDecoder::processTickSizeMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processTickSizeMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickSize tickSizeProto;
-	tickSizeProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickSizeProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -286,7 +288,8 @@ const char* EDecoder::processTickOptionComputationMsg(const char* ptr, const cha
 
 const char* EDecoder::processTickOptionComputationMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickOptionComputation tickOptionComputationProto;
-	tickOptionComputationProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickOptionComputationProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -353,7 +356,8 @@ const char* EDecoder::processTickGenericMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processTickGenericMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickGeneric tickGenericProto;
-	tickGenericProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickGenericProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -387,7 +391,8 @@ const char* EDecoder::processTickStringMsg(const char* ptr, const char* endPtr) 
 
 const char* EDecoder::processTickStringMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickString tickStringProto;
-	tickStringProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickStringProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -477,7 +482,8 @@ const char* EDecoder::processOrderStatusMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processOrderStatusMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::OrderStatus orderStatusProto;
-	orderStatusProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!orderStatusProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -533,7 +539,8 @@ const char* EDecoder::processErrMsgMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processErrorMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ErrorMessage errorMessageProto;
-	errorMessageProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!errorMessageProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -664,7 +671,8 @@ const char* EDecoder::processOpenOrderMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processOpenOrderMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::OpenOrder openOrderProto;
-	openOrderProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!openOrderProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -703,7 +711,8 @@ const char* EDecoder::processAcctValueMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processAccountValueMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountValue accountValueProto;
-	accountValueProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountValueProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -775,7 +784,8 @@ const char* EDecoder::processPortfolioValueMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processPortfolioValueMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::PortfolioValue portfolioValueProto;
-	portfolioValueProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!portfolioValueProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -814,7 +824,8 @@ const char* EDecoder::processAcctUpdateTimeMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processAcctUpdateTimeMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountUpdateTime accountUpdateTimeProto;
-	accountUpdateTimeProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountUpdateTimeProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -842,7 +853,8 @@ const char* EDecoder::processNextValidIdMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processNextValidIdMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::NextValidId nextValidIdProto;
-	nextValidIdProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!nextValidIdProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -998,7 +1010,8 @@ const char* EDecoder::processContractDataMsg(const char* ptr, const char* endPtr
 
 const char* EDecoder::processContractDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ContractData contractDataProto;
-	contractDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!contractDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1103,7 +1116,8 @@ const char* EDecoder::processBondContractDataMsg(const char* ptr, const char* en
 
 const char* EDecoder::processBondContractDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ContractData contractDataProto;
-	contractDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!contractDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1204,7 +1218,8 @@ const char* EDecoder::processExecutionDetailsMsg(const char* ptr, const char* en
 
 const char* EDecoder::processExecutionDetailsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ExecutionDetails executionDetailsProto;
-	executionDetailsProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!executionDetailsProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1246,7 +1261,8 @@ const char* EDecoder::processMarketDepthMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processMarketDepthMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::MarketDepth marketDepthProto;
-	marketDepthProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!marketDepthProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1303,7 +1319,8 @@ const char* EDecoder::processMarketDepthL2Msg(const char* ptr, const char* endPt
 
 const char* EDecoder::processMarketDepthL2MsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::MarketDepthL2 marketDepthL2Proto;
-	marketDepthL2Proto.ParseFromArray(ptr, endPtr - ptr);
+	if (!marketDepthL2Proto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1350,7 +1367,8 @@ const char* EDecoder::processNewsBulletinsMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processNewsBulletinMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::NewsBulletin newsBulletinProto;
-	newsBulletinProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!newsBulletinProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1381,7 +1399,8 @@ const char* EDecoder::processManagedAcctsMsg(const char* ptr, const char* endPtr
 
 const char* EDecoder::processManagedAccountsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ManagedAccounts managedAccountsProto;
-	managedAccountsProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!managedAccountsProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1411,7 +1430,8 @@ const char* EDecoder::processReceiveFaMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processReceiveFAMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ReceiveFA receiveFAProto;
-	receiveFAProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!receiveFAProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1491,7 +1511,8 @@ const char* EDecoder::processHistoricalDataMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processHistoricalDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalData historicalDataProto;
-	historicalDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1525,7 +1546,8 @@ const char* EDecoder::processHistoricalDataEndMsg(const char* ptr, const char* e
 
 const char* EDecoder::processHistoricalDataEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalDataEnd historicalDataEndProto;
-	historicalDataEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalDataEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1566,7 +1588,8 @@ const char* EDecoder::processHistoricalDataUpdateMsg(const char* ptr, const char
 
 const char* EDecoder::processHistoricalDataUpdateMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalDataUpdate historicalDataUpdateProto;
-	historicalDataUpdateProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalDataUpdateProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1638,7 +1661,8 @@ const char* EDecoder::processScannerDataMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processScannerDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ScannerData scannerDataProto;
-	scannerDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!scannerDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1688,7 +1712,8 @@ const char* EDecoder::processScannerParametersMsg(const char* ptr, const char* e
 
 const char* EDecoder::processScannerParametersMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ScannerParameters scannerParametersProto;
-	scannerParametersProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!scannerParametersProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1716,7 +1741,8 @@ const char* EDecoder::processCurrentTimeMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processCurrentTimeMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::CurrentTime currentTimeProto;
-	currentTimeProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!currentTimeProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1761,7 +1787,8 @@ const char* EDecoder::processRealTimeBarsMsg(const char* ptr, const char* endPtr
 
 const char* EDecoder::processRealTimeBarsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::RealTimeBarTick realTimeBarTickProto;
-	realTimeBarTickProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!realTimeBarTickProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1797,7 +1824,8 @@ const char* EDecoder::processContractDataEndMsg(const char* ptr, const char* end
 
 const char* EDecoder::processContractDataEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ContractDataEnd contractDataEndProto;
-	contractDataEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!contractDataEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1823,7 +1851,8 @@ const char* EDecoder::processOpenOrderEndMsg(const char* ptr, const char* endPtr
 
 const char* EDecoder::processOpenOrderEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::OpenOrdersEnd openOrdersEndProto;
-	openOrdersEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!openOrdersEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1849,7 +1878,8 @@ const char* EDecoder::processAcctDownloadEndMsg(const char* ptr, const char* end
 
 const char* EDecoder::processAccountDataEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountDataEnd accountDataEndProto;
-	accountDataEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountDataEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1877,7 +1907,8 @@ const char* EDecoder::processExecutionDetailsEndMsg(const char* ptr, const char*
 
 const char* EDecoder::processExecutionDetailsEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ExecutionDetailsEnd executionDetailsEndProto;
-	executionDetailsEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!executionDetailsEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1923,7 +1954,8 @@ const char* EDecoder::processTickSnapshotEndMsg(const char* ptr, const char* end
 
 const char* EDecoder::processTickSnapshotEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickSnapshotEnd tickSnapshotEndProto;
-	tickSnapshotEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickSnapshotEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1953,7 +1985,8 @@ const char* EDecoder::processMarketDataTypeMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processMarketDataTypeMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::MarketDataType marketDataTypeProto;
-	marketDataTypeProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!marketDataTypeProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -1987,7 +2020,8 @@ const char* EDecoder::processCommissionAndFeesReportMsg(const char* ptr, const c
 
 const char* EDecoder::processCommissionAndFeesReportMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::CommissionAndFeesReport commissionAndFeesReportProto;
-	commissionAndFeesReportProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!commissionAndFeesReportProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2043,7 +2077,8 @@ const char* EDecoder::processPositionDataMsg(const char* ptr, const char* endPtr
 
 const char* EDecoder::processPositionMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::Position positionProto;
-	positionProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!positionProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2076,7 +2111,8 @@ const char* EDecoder::processPositionEndMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processPositionEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::PositionEnd positionEndProto;
-	positionEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!positionEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2110,7 +2146,8 @@ const char* EDecoder::processAccountSummaryMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processAccountSummaryMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountSummary accountSummaryProto;
-	accountSummaryProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountSummaryProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2142,7 +2179,8 @@ const char* EDecoder::processAccountSummaryEndMsg(const char* ptr, const char* e
 
 const char* EDecoder::processAccountSummaryEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountSummaryEnd accountSummaryEndProto;
-	accountSummaryEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountSummaryEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2170,7 +2208,8 @@ const char* EDecoder::processVerifyMessageApiMsg(const char* ptr, const char* en
 
 const char* EDecoder::processVerifyMessageApiMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::VerifyMessageApi verifyMessageApiProto;
-	verifyMessageApiProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!verifyMessageApiProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2202,7 +2241,8 @@ const char* EDecoder::processVerifyCompletedMsg(const char* ptr, const char* end
 
 const char* EDecoder::processVerifyCompletedMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::VerifyCompleted verifyCompletedProto;
-	verifyCompletedProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!verifyCompletedProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2233,7 +2273,8 @@ const char* EDecoder::processDisplayGroupListMsg(const char* ptr, const char* en
 
 const char* EDecoder::processDisplayGroupListMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::DisplayGroupList displayGroupListProto;
-	displayGroupListProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!displayGroupListProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2264,7 +2305,8 @@ const char* EDecoder::processDisplayGroupUpdatedMsg(const char* ptr, const char*
 
 const char* EDecoder::processDisplayGroupUpdatedMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::DisplayGroupUpdated displayGroupUpdatedProto;
-	displayGroupUpdatedProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!displayGroupUpdatedProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2345,7 +2387,8 @@ const char* EDecoder::processPositionMultiMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processPositionMultiMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::PositionMulti positionMultiProto;
-	positionMultiProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!positionMultiProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2383,7 +2426,8 @@ const char* EDecoder::processPositionMultiEndMsg(const char* ptr, const char* en
 
 const char* EDecoder::processPositionMultiEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::PositionMultiEnd positionMultiEndProto;
-	positionMultiEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!positionMultiEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2421,7 +2465,8 @@ const char* EDecoder::processAccountUpdateMultiMsg(const char* ptr, const char* 
 
 const char* EDecoder::processAccountUpdateMultiMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountUpdateMulti accountUpdateMultiProto;
-	accountUpdateMultiProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountUpdateMultiProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2454,7 +2499,8 @@ const char* EDecoder::processAccountUpdateMultiEndMsg(const char* ptr, const cha
 
 const char* EDecoder::processAccountUpdateMultiEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::AccountUpdateMultiEnd accountUpdateMultiEndProto;
-	accountUpdateMultiEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!accountUpdateMultiEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2510,7 +2556,8 @@ const char* EDecoder::processSecurityDefinitionOptionalParameterMsg(const char* 
 
 const char* EDecoder::processSecurityDefinitionOptionParameterMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::SecDefOptParameter secDefOptParameterProto;
-	secDefOptParameterProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!secDefOptParameterProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2551,7 +2598,8 @@ const char* EDecoder::processSecurityDefinitionOptionalParameterEndMsg(const cha
 
 const char* EDecoder::processSecurityDefinitionOptionParameterEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::SecDefOptParameterEnd secDefOptParameterEndProto;
-	secDefOptParameterEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!secDefOptParameterEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2592,7 +2640,8 @@ const char* EDecoder::processSoftDollarTiersMsg(const char* ptr, const char* end
 
 const char* EDecoder::processSoftDollarTiersMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::SoftDollarTiers softDollarTiersProto;
-	softDollarTiersProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!softDollarTiersProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2634,7 +2683,8 @@ const char* EDecoder::processFamilyCodesMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processFamilyCodesMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::FamilyCodes familyCodesProto;
-	familyCodesProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!familyCodesProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2697,7 +2747,8 @@ const char* EDecoder::processSymbolSamplesMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processSymbolSamplesMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::SymbolSamples symbolSamplesProto;
-	symbolSamplesProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!symbolSamplesProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2766,7 +2817,8 @@ const char* EDecoder::processMktDepthExchangesMsg(const char* ptr, const char* e
 
 const char* EDecoder::processMktDepthExchangesMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::MarketDepthExchanges marketDepthExchangesProto;
-	marketDepthExchangesProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!marketDepthExchangesProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2810,7 +2862,8 @@ const char* EDecoder::processTickNewsMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processTickNewsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickNews tickNewsProto;
-	tickNewsProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickNewsProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2851,7 +2904,8 @@ const char* EDecoder::processNewsProvidersMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processNewsProvidersMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::NewsProviders newsProvidersProto;
-	newsProvidersProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!newsProvidersProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2890,7 +2944,8 @@ const char* EDecoder::processNewsArticleMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processNewsArticleMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::NewsArticle newsArticleProto;
-	newsArticleProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!newsArticleProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2927,7 +2982,8 @@ const char* EDecoder::processHistoricalNewsMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processHistoricalNewsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalNews historicalNewsProto;
-	historicalNewsProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalNewsProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -2960,7 +3016,8 @@ const char* EDecoder::processHistoricalNewsEndMsg(const char* ptr, const char* e
 
 const char* EDecoder::processHistoricalNewsEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalNewsEnd historicalNewsEndProto;
-	historicalNewsEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalNewsEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3000,7 +3057,8 @@ const char* EDecoder::processMarketRuleMsg(const char* ptr, const char* endPtr)
 
 const char* EDecoder::processMarketRuleMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::MarketRule marketRuleProto;
-	marketRuleProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!marketRuleProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3083,7 +3141,8 @@ const char* EDecoder::processSmartComponentsMsg(const char* ptr, const char* end
 
 const char* EDecoder::processSmartComponentsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::SmartComponents smartComponentsProto;
-	smartComponentsProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!smartComponentsProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3116,7 +3175,8 @@ const char* EDecoder::processTickReqParamsMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processTickReqParamsMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickReqParams tickReqParamsProto;
-	tickReqParamsProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickReqParamsProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3147,7 +3207,8 @@ const char* EDecoder::processHeadTimestampMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processHeadTimestampMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HeadTimestamp headTimestampProto;
-	headTimestampProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!headTimestampProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3185,7 +3246,8 @@ const char* EDecoder::processHistogramDataMsg(const char* ptr, const char* endPt
 
 const char* EDecoder::processHistogramDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistogramData histogramDataProto;
-	histogramDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!histogramDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3222,7 +3284,8 @@ const char* EDecoder::processRerouteMktDataReqMsg(const char* ptr, const char* e
 
 const char* EDecoder::processRerouteMktDataReqMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::RerouteMarketDataRequest rerouteMarketDataRequestProto;
-	rerouteMarketDataRequestProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!rerouteMarketDataRequestProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3254,7 +3317,8 @@ const char* EDecoder::processRerouteMktDepthReqMsg(const char* ptr, const char* 
 
 const char* EDecoder::processRerouteMktDepthReqMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::RerouteMarketDepthRequest rerouteMarketDepthRequestProto;
-	rerouteMarketDepthRequestProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!rerouteMarketDepthRequestProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3294,7 +3358,8 @@ const char* EDecoder::processPnLMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processPnLMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::PnL pnlProto;
-	pnlProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!pnlProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3341,7 +3406,8 @@ const char* EDecoder::processPnLSingleMsg(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processPnLSingleMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::PnLSingle pnlSingleProto;
-	pnlSingleProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!pnlSingleProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3385,7 +3451,8 @@ const char* EDecoder::processHistoricalTicks(const char* ptr, const char* endPtr
 
 const char* EDecoder::processHistoricalTicksMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalTicks historicalTicksProto;
-	historicalTicksProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalTicksProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3409,7 +3476,8 @@ const char* EDecoder::processHistoricalTicksMsgProtoBuf(const char* ptr, const c
 
 const char* EDecoder::processHistoricalTicksBidAskMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalTicksBidAsk historicalTicksBidAskProto;
-	historicalTicksBidAskProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalTicksBidAskProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3433,7 +3501,8 @@ const char* EDecoder::processHistoricalTicksBidAskMsgProtoBuf(const char* ptr, c
 
 const char* EDecoder::processHistoricalTicksLastMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalTicksLast historicalTicksLastProto;
-	historicalTicksLastProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalTicksLastProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3580,7 +3649,8 @@ const char* EDecoder::processTickByTickDataMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processTickByTickMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::TickByTickData tickByTickDataProto;
-	tickByTickDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!tickByTickDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3639,7 +3709,8 @@ const char* EDecoder::processOrderBoundMsg(const char* ptr, const char* endPtr) 
 
 const char* EDecoder::processOrderBoundMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::OrderBound orderBoundProto;
-	orderBoundProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!orderBoundProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3745,7 +3816,8 @@ const char* EDecoder::processCompletedOrderMsg(const char* ptr, const char* endP
 
 const char* EDecoder::processCompletedOrderMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::CompletedOrder completedOrderProto;
-	completedOrderProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!completedOrderProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3772,7 +3844,8 @@ const char* EDecoder::processCompletedOrdersEndMsg(const char* ptr, const char* 
 
 const char* EDecoder::processCompletedOrdersEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::CompletedOrdersEnd completedOrdersEndProto;
-	completedOrdersEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!completedOrdersEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3798,7 +3871,8 @@ const char* EDecoder::processReplaceFAEndMsg(const char* ptr, const char* endPtr
 
 const char* EDecoder::processReplaceFAEndMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ReplaceFAEnd replaceFAEndProto;
-	replaceFAEndProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!replaceFAEndProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3827,7 +3901,8 @@ const char* EDecoder::processWshEventData(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processWshEventDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::WshEventData wshEventDataProto;
-	wshEventDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!wshEventDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3856,7 +3931,8 @@ const char* EDecoder::processWshMetaData(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processWshMetaDataMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::WshMetaData wshMetaDataProto;
-	wshMetaDataProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!wshMetaDataProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3899,7 +3975,8 @@ const char* EDecoder::processHistoricalSchedule(const char* ptr, const char* end
 
 const char* EDecoder::processHistoricalScheduleMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::HistoricalSchedule historicalScheduleProto;
-	historicalScheduleProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!historicalScheduleProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3941,7 +4018,8 @@ const char* EDecoder::processUserInfo(const char* ptr, const char* endPtr) {
 
 const char* EDecoder::processUserInfoMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::UserInfo userInfoProto;
-	userInfoProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!userInfoProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3968,7 +4046,8 @@ const char* EDecoder::processCurrentTimeInMillisMsg(const char* ptr, const char*
 
 const char* EDecoder::processCurrentTimeInMillisMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::CurrentTimeInMillis currentTimeInMillisProto;
-	currentTimeInMillisProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!currentTimeInMillisProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3984,7 +4063,8 @@ const char* EDecoder::processCurrentTimeInMillisMsgProtoBuf(const char* ptr, con
 
 const char* EDecoder::processConfigResponseMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::ConfigResponse configResponseProto;
-	configResponseProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!configResponseProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -3996,7 +4076,8 @@ const char* EDecoder::processConfigResponseMsgProtoBuf(const char* ptr, const ch
 
 const char* EDecoder::processUpdateConfigResponseMsgProtoBuf(const char* ptr, const char* endPtr) {
 	protobuf::UpdateConfigResponse updateConfigResponseProto;
-	updateConfigResponseProto.ParseFromArray(ptr, endPtr - ptr);
+	if (!updateConfigResponseProto.ParseFromArray(ptr, endPtr - ptr))
+		return nullptr;
 	ptr = endPtr;
 
 #if !defined(USE_WIN_DLL)
@@ -4710,8 +4791,10 @@ int EDecoder::parseAndProcessMsg(const char*& beginPtr, const char* endPtr) {
 			}
 		}
 
-		if (!ptr)
+		if (!ptr) {
+			m_pEWrapper->error(NO_VALID_ID, Utils::currentTimeMillis(), useProtoBuf ? ERROR_DECODING_PROTOBUF.code() : BAD_MESSAGE.code(), useProtoBuf ? ERROR_DECODING_PROTOBUF.msg() : BAD_MESSAGE.msg(), "");
 			return 0;
+		}
 
 		int processed = ptr - beginPtr;
 		beginPtr = ptr;

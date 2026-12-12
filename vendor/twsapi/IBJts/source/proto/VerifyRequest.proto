@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message VerifyRequest {
-	optional string apiName = 1;
-	optional string apiVersion = 2;
+	optional string apiName = 1; // Displays the third party API name.
+	optional string apiVersion = 2; // Displays the Client Version of the API connection.
 }

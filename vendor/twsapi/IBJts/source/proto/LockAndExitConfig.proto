@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message LockAndExitConfig {
-    optional string autoLogoffTime = 1;
-    optional string autoLogoffPeriod = 2;
-    optional string autoLogoffType = 3;
+    optional string autoLogoffTime = 1; // Define the 12-hour time to logoff or restart. Formatted as "HH:MM".
+    optional string autoLogoffPeriod = 2; // Declare "AM" or "PM" for your logout time.
+    optional string autoLogoffType = 3; // Declare if the system should "logoff" or "restart" at the defined time.
 }

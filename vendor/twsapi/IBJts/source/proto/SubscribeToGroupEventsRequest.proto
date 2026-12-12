@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SubscribeToGroupEventsRequest {
-    optional int32 reqId = 1;
-    optional int32 groupId = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int32 groupId = 2; // The identifier for a set of groups to receive data from. 
 }

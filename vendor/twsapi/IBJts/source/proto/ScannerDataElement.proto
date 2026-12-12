@@ -28,11 +28,11 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ScannerDataElement {
-    optional int32 rank = 1;
-	optional Contract contract = 2;
-    optional string marketName = 3;
-    optional string distance = 4;
-    optional string benchmark = 5;
-    optional string projection = 6;
-    optional string comboKey = 7;
+    optional int32 rank = 1; // Position of the sorted scanner results.
+	optional Contract contract = 2; // Contract object containing defining characteristics for ticker.
+    optional string marketName = 3; // Instrument's local name.
+    optional string distance = 4; // Internal use only.
+    optional string benchmark = 5; // Always returns an empty string.
+    optional string projection = 6; // Internal use only.
+    optional string comboKey = 7; // Describes the combo legs when the scanner is returning EFP.
 }

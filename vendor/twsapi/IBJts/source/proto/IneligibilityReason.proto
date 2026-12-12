@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message IneligibilityReason {
-    optional string id = 1;
-    optional string description = 2;
+    optional string id = 1; // The order's unique identifier. If a new order is placed with an order ID less than or equal to the order ID of a previous order an error will occur.
+    optional string description = 2; // Description of the contract.
 }

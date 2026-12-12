@@ -197,6 +197,8 @@ protobuf::Order EClientUtils::createOrderProto(const Order& order) {
     }
     if (order.conditionsCancelOrder) orderProto.set_conditionscancelorder(order.conditionsCancelOrder);
     if (order.conditionsIgnoreRth) orderProto.set_conditionsignorerth(order.conditionsIgnoreRth);
+    if (order.conditionsIncludeOvernight) orderProto.set_conditionsincludeovernight(order.conditionsIncludeOvernight);
+    if (order.conditionsIncludeEarly) orderProto.set_conditionsincludeearly(order.conditionsIncludeEarly);
 
     if (!Utils::stringIsEmpty(order.modelCode)) orderProto.set_modelcode(order.modelCode);
     if (!Utils::stringIsEmpty(order.extOperator)) orderProto.set_extoperator(order.extOperator);
@@ -225,6 +227,7 @@ protobuf::Order EClientUtils::createOrderProto(const Order& order) {
     if (order.professionalCustomer) orderProto.set_professionalcustomer(order.professionalCustomer);
     if (!Utils::stringIsEmpty(order.bondAccruedInterest)) orderProto.set_bondaccruedinterest(order.bondAccruedInterest);
     if (order.includeOvernight) orderProto.set_includeovernight(order.includeOvernight);
+    if (order.includeEarly) orderProto.set_includeearly(order.includeEarly);
     if (Utils::isValidValue(order.manualOrderIndicator)) orderProto.set_manualorderindicator(order.manualOrderIndicator);
     if (!Utils::stringIsEmpty(order.submitter)) orderProto.set_submitter(order.submitter);
     if (order.autoCancelParent) orderProto.set_autocancelparent(order.autoCancelParent);

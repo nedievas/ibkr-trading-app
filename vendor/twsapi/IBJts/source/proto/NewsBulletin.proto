@@ -26,8 +26,8 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message NewsBulletin {
-	optional int32 newsMsgId = 1;
-	optional int32 newsMsgType = 2;
-    optional string newsMessage = 3;
-    optional string originatingExch = 4;
+	optional int32 newsMsgId = 1; // Unique identifier to track a given news article.
+	optional int32 newsMsgType = 2; // Bulletin type to define a given article.
+    optional string newsMessage = 3; // Content of a given news article.
+    optional string originatingExch = 4; // Exchange reporting a bulletin.
 }

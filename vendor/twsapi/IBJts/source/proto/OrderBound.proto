@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message OrderBound {
-    optional int64 permId = 1;
-    optional int32 clientId = 2;
-    optional int32 orderId = 3;
+    optional int64 permId = 1; // The Host order identifier.
+    optional int32 clientId = 2; // The API client id which placed the order.
+    optional int32 orderId = 3; // The API client's order id.
 }

@@ -26,5 +26,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message UserInfoRequest {
-    optional int32 reqId = 1;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
 }

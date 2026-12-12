@@ -26,15 +26,15 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message OrderStatus {
-    optional int32 orderId = 1;
-    optional string status = 2;
-    optional string filled = 3;
-    optional string remaining = 4;
-    optional double avgFillPrice = 5;
-    optional int64 permId = 6;
-    optional int32 parentId = 7;
-    optional double lastFillPrice = 8;
-    optional int32 clientId = 9;
-    optional string whyHeld = 10;
-    optional double mktCapPrice = 11;
+    optional int32 orderId = 1; // The API client's order id.
+    optional string status = 2; // Current status of the order.
+    optional string filled = 3; // Number of shares filled.
+    optional string remaining = 4; // The remaining shares of the order.
+    optional double avgFillPrice = 5; // Average execution price of shares in the order.
+    optional int64 permId = 6; // The Host order identifier.
+    optional int32 parentId = 7; // The order ID of the parent order, used for bracket and auto trailing stop orders.
+    optional double lastFillPrice = 8; // Price at which the last positions were filled.
+    optional int32 clientId = 9; // The API client id which placed the order.
+    optional string whyHeld = 10; // Indication of why an order was held.
+    optional double mktCapPrice = 11; // If an order has been capped, this indicates the current capped price.
 }

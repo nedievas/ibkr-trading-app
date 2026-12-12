@@ -26,13 +26,13 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message RealTimeBarTick {
-    optional int32 reqId = 1;
-    optional int64 time = 2;
-    optional double open = 3;
-    optional double high = 4;
-    optional double low = 5;
-    optional double close = 6;
-	optional string volume = 7;
-	optional string WAP = 8;
-    optional int32 count = 9;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int64 time = 2; // Trigger time for the request. Formatted as HH:MM:ss (UTC assumed if timezone note set).
+    optional double open = 3; // The bar's open point.
+    optional double high = 4; // The bar's high point.
+    optional double low = 5; // The bar's low point.
+    optional double close = 6; // The last execution price of the bar.
+	optional string volume = 7; // The bar's traded volume (only returned for TRADES data).
+	optional string WAP = 8; // Weighted Average Price of the returning bar.
+    optional int32 count = 9; // Total trades within the bar.
 }

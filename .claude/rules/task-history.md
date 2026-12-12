@@ -3595,7 +3595,35 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
      as an error toast; it is now dropped like its partner 2158 (connection
      OK), since the Gateway reconnects on its own.
   `[session][23x5]` (4) and a selectable-TIF case; 598/598 pass, Linux build
-  clean. Not yet live-tested.
+  clean. Verified live (2026-12-12): Early on a stock chart, Overnight on
+  /ES, and the Order Book TIF list without OVERNIGHT.
+
+- [x] (unplanned, 2026-12-12) — **TWS API 10.53.01; Include Early for US
+  stocks (1.7.9)**. IB's 23x5 EARLY session (20:00-21:00 ET) needs API
+  10.53.01. IB ships the API only as an install4j installer now, so it was run
+  unattended into a scratch folder (HOME redirected); `vendor/TWSAPI_VERSION`
+  has the new steps.
+  1. **Vendor upgrade 10.49.01 -> 10.53.01.** C++ client, protos, NOTICE and
+     third-party license texts replaced; the OrderId/TickerId shim re-applied.
+     The client file list and every EWrapper signature are unchanged; new:
+     `Order::includeEarly` / `conditionsIncludeEarly`, `OrderState` extra
+     fields, combo implied bid / ask tick types (112 / 113), error 594, and
+     `MAX_CLIENT_VER` 228. The app built as is.
+  2. **EARLY is a flag, not a TIF.** `core::Order::includeEarly`;
+     `PlaceOrder` sets `::Order::includeEarly` only for a STK contract and
+     only when the Gateway's server version is 228+
+     (`IBKRClient::SupportsIncludeEarly`; the API refuses the order
+     otherwise), else logs that it dropped it. `openOrder` reads it back, so
+     a modify keeps it. The server version is logged at connect.
+  3. **Include Early checkbox** (`ui/EarlySession.h`) beside Outside RTH in
+     the Order Book (saved as `DEFAULT_INCLUDE_EARLY`; DOM clicks use it too)
+     and the chart trade panel; not shown for a future or index, greyed with a
+     tooltip when the Gateway is too old or for an on-close order. Both
+     confirm popups say "Include Early: YES"; the Orders Ext RTH column shows
+     `E` / `Y+E`, and `EARLY` is saved in the order history.
+  Order `includeEarly` default added to `test_models`; 598/598 pass, Linux
+  build clean. Not yet live-tested: needs the server version line from your
+  Gateway 10.50.1k, and an order between 8 and 9 pm ET.
 
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle

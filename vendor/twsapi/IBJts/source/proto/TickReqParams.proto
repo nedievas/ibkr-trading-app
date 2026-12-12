@@ -26,10 +26,10 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickReqParams {
-    optional int32 reqId = 1;
-	optional string minTick = 2;
-	optional string bboExchange = 3;
-    optional int32 snapshotPermissions = 4;
-	optional string lastPricePrecision = 5;
-	optional string lastSizePrecision = 6;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional string minTick = 2; // Minimum number of ticks returned.
+	optional string bboExchange = 3; // Identifier for the exchange with the best bid and offer.
+    optional int32 snapshotPermissions = 4; // Market data permissions to retrieve instrument data.
+	optional string lastPricePrecision = 5; // The decimal precision for supported prices.
+	optional string lastSizePrecision = 6; // The decimal precision supported for order sizes.
 }

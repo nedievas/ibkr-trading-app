@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message CancelMarketDepth {
-    optional int32 reqId = 1;
-    optional bool isSmartDepth = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional bool isSmartDepth = 2; // True to request market data from SMART rather than a direct exchange.
 }

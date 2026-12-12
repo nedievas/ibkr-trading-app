@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message AccountSummaryRequest {
-    optional int32 reqId = 1;
-	optional string group = 2;
-	optional string tags = 3;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional string group = 2; // Financial Advisor allocation group. Individual accounts should submit "All".
+	optional string tags = 3; // List of tags to retrieve details for.
 }

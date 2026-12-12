@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message DisplayGroupUpdated {
-    optional int32 reqId = 1;
-    optional string contractInfo = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional string contractInfo = 2; // The encoded value that uniquely represents the contract in IB. Possible values include:[none: empty selection, contractID@exchange: any non-combination contract., combo: if any combo is selected].
 }

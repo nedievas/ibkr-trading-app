@@ -74,6 +74,7 @@ TEST_CASE("Order struct has sane defaults", "[order][defaults]") {
     REQUIRE(o.trailStopPrice  == 0.0);
     REQUIRE(o.lmtPriceOffset  == 0.0);
     REQUIRE_FALSE(o.outsideRth);
+    REQUIRE_FALSE(o.includeEarly);
     REQUIRE(o.filledQty       == 0.0);
     REQUIRE(o.avgFillPrice == 0.0);
     REQUIRE(o.commission   == 0.0);

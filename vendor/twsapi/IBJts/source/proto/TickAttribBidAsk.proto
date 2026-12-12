@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickAttribBidAsk {
-    optional bool bidPastLow = 1;
-    optional bool askPastHigh = 2;
+    optional bool bidPastLow = 1; // Indicates the bid price is below the current Low for the day.
+    optional bool askPastHigh = 2; // Indicates the ask price is above the current High for the day.
 }

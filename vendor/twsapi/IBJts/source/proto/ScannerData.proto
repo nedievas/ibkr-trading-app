@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ScannerData {
-    optional int32 reqId = 1;
-	repeated ScannerDataElement scannerDataElement = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	repeated ScannerDataElement scannerDataElement = 2; // Represents a single scanner data object, which contains rank, contract, marketName, distance, benchmark, projection, and comboKey.
 }

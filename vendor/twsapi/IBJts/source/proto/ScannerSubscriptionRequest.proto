@@ -28,6 +28,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ScannerSubscriptionRequest {
-    optional int32 reqId = 1;
-	optional ScannerSubscription scannerSubscription = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+	optional ScannerSubscription scannerSubscription = 2; // A scanner subscription objection containing all details required to request scanner data.
 }

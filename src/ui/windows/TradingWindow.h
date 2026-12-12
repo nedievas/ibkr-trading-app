@@ -251,6 +251,8 @@ private:
     bool m_trailByPct       = false;   // false = trail by $ amount, true = trail by %
     char m_offsetBuf[32]    = "0.05"; // peg offset for Relative orders
     bool m_outsideRth       = false;
+    bool m_includeEarly     = false;   // IB's EARLY session (stocks, server 228+)
+    bool m_earlyActive      = false;   // m_includeEarly and usable this frame
     bool m_showConfirm      = false;
 
     void DrawOrderEntry();

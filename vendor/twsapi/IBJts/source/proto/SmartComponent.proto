@@ -26,7 +26,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message SmartComponent {
-    optional int32 bitNumber = 1;
-    optional string exchange = 2;
-    optional string exchangeLetter = 3;
+    optional int32 bitNumber = 1; // Bit number to uniquely distinguish value.
+    optional string exchange = 2; // The destination exchange.
+    optional string exchangeLetter = 3; // Exchange symbol value.
 }

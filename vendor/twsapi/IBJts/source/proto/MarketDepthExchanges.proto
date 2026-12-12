@@ -28,5 +28,5 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message MarketDepthExchanges {
-	repeated DepthMarketDataDescription depthMarketDataDescriptions = 1;
+	repeated DepthMarketDataDescription depthMarketDataDescriptions = 1; // A proprietary list of objects containing Exchange, SecType, ListingExch, serviceDataType, and AggGroup.
 }

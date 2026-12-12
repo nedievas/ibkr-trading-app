@@ -26,13 +26,13 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message ExecutionFilter {
-    optional int32 clientId = 1;
-    optional string acctCode = 2;
-    optional string time = 3;
-    optional string symbol = 4;
-    optional string secType = 5;
-    optional string exchange = 6;
-    optional string side = 7;
-    optional int32 lastNDays = 8;
-    repeated int32 specificDates = 9;
+    optional int32 clientId = 1; // Client identifier the order was submitted through.
+    optional string acctCode = 2; // Account identifier that executed the trade.
+    optional string time = 3; // Declare the date/time to receive executions at and after the designated time. Can be used in combination with LastNDays or SpecificDates. Requests should be formatted as "YYYYMMDD HH:mm:ss TMZ" or in UTC as "YYYYMMDD-HH:mm:ss". If no date is passed, the current date is assumed.
+    optional string symbol = 4; // Instrument's symbol.
+    optional string secType = 5; // Asset type being monitored.
+    optional string exchange = 6; // Exchange where the symbol was traded.
+    optional string side = 7; // Determine if only Buy or Sell orders are returned.
+    optional int32 lastNDays = 8; // Number of previous days to receive trades for. Maximum 7.
+    repeated int32 specificDates = 9; // Retrieve a specific date within the past week to receive executions for. May be used with Time, but only the executions on the Specified Dates will return. Array formatted as [YYYYMMDD].
 }

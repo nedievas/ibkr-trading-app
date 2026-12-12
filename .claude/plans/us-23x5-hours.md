@@ -61,8 +61,10 @@ isn't ready to merge by then).
   20:00 ET belong to the next trade date, which the replay day model doesn't
   have). The "is it regular hours now" guards keep `BarSession` too: RTH is
   unchanged.
-- **'early' TIF:** not added until it's confirmed the TWS API version in use
-  (10.49) accepts it.
+- **'early' TIF:** superseded. In TWS API 10.53.01 EARLY is the order flag
+  `includeEarly`, not a TIF; added in 1.7.9 as an **Include Early** checkbox
+  (Order Book, chart trade panel), sent only to a Gateway with server
+  version 228+.
 
 ## Live checks (after 6 December, paper)
 
@@ -73,3 +75,7 @@ isn't ready to merge by then).
 4. A stock chart with Ext.Hrs on: 20:00-21:00 ET shaded grey ("Early"),
    21:00 ET to the open blue (pre-market); unticking Early hides only that hour.
    A futures chart still shades 20:00-04:00 as Overnight.
+5. (1.7.9) The log's `[ib] server version N` line: with N >= 228 the Include
+   Early checkbox is enabled; a DAY limit with it ticked placed between 8 and
+   9 pm ET is accepted and can fill. With N < 228 the checkbox is greyed and
+   its tooltip says a newer Gateway is needed.

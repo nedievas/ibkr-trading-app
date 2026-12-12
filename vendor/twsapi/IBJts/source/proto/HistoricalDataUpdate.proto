@@ -28,7 +28,7 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistoricalDataUpdate {
-    optional int32 reqId = 1;
-    optional HistoricalDataBar historicalDataBar = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional HistoricalDataBar historicalDataBar = 2; // Object representing Open, High, Low, Close, Volume, and Weighted Average Price over a given time period.
 }
 

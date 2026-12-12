@@ -26,15 +26,15 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message TickOptionComputation {
-    optional int32 reqId = 1;
-    optional int32 tickType = 2;
-    optional int32 tickAttrib = 3;
-    optional double impliedVol = 4;
-    optional double delta = 5;
-    optional double optPrice = 6;
-    optional double pvDividend = 7;
-    optional double gamma = 8;
-    optional double vega = 9;
-    optional double theta = 10;
-    optional double undPrice = 11;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional int32 tickType = 2; // Type of data the tick represents.
+    optional int32 tickAttrib = 3; // Defines TickAttrib.canAutoExecute.
+    optional double impliedVol = 4; // Implied volatility of the Option.
+    optional double delta = 5; // The stock's Delta. For orders on BOX only.
+    optional double optPrice = 6; // The option price.
+    optional double pvDividend = 7; // The present value of dividends expected on the option's underlying.
+    optional double gamma = 8; // The option Gamma value.
+    optional double vega = 9; // Option greek Vega.
+    optional double theta = 10; // Option Greek Theta.
+    optional double undPrice = 11; // Current price of the underlying contract.
 }

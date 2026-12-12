@@ -237,6 +237,8 @@ Order EDecoderUtils::decodeOrder(int orderId, const protobuf::Contract& contract
     if (conditions.size() > 0) order.conditions = conditions;
     if (orderProto.has_conditionsignorerth()) order.conditionsIgnoreRth = orderProto.conditionsignorerth();
     if (orderProto.has_conditionscancelorder()) order.conditionsCancelOrder = orderProto.conditionscancelorder();
+    if (orderProto.has_conditionsincludeovernight()) order.conditionsIncludeOvernight = orderProto.conditionsincludeovernight();
+    if (orderProto.has_conditionsincludeearly()) order.conditionsIncludeEarly = orderProto.conditionsincludeearly();
 
     if (orderProto.has_adjustedordertype()) order.adjustedOrderType = orderProto.adjustedordertype();
     if (orderProto.has_triggerprice()) order.triggerPrice = orderProto.triggerprice();
@@ -266,6 +268,7 @@ Order EDecoderUtils::decodeOrder(int orderId, const protobuf::Contract& contract
     if (orderProto.has_professionalcustomer()) order.professionalCustomer = orderProto.professionalcustomer();
     if (orderProto.has_bondaccruedinterest()) order.bondAccruedInterest = orderProto.bondaccruedinterest();
     if (orderProto.has_includeovernight()) order.includeOvernight = orderProto.includeovernight();
+    if (orderProto.has_includeearly()) order.includeEarly = orderProto.includeearly();
     if (orderProto.has_extoperator()) order.extOperator = orderProto.extoperator();
     if (orderProto.has_manualorderindicator()) order.manualOrderIndicator = orderProto.manualorderindicator();
     if (orderProto.has_submitter()) order.submitter = orderProto.submitter();
@@ -447,6 +450,19 @@ OrderState EDecoderUtils::decodeOrderState(const protobuf::OrderState& orderStat
 
     if (orderStateProto.has_completedtime()) orderState.completedTime = orderStateProto.completedtime();
     if (orderStateProto.has_completedstatus()) orderState.completedStatus = orderStateProto.completedstatus();
+    if (orderStateProto.has_averageprice()) orderState.averagePrice = orderStateProto.averageprice();
+    if (orderStateProto.has_submittedquantity()) orderState.submittedQuantity = DecimalFunctions::stringToDecimal(orderStateProto.submittedquantity());
+    if (orderStateProto.has_currentprice()) orderState.currentPrice = orderStateProto.currentprice();
+    if (orderStateProto.has_brokertoclientassignednumber()) orderState.brokerToClientAssignedNumber = orderStateProto.brokertoclientassignednumber();
+    if (orderStateProto.has_exchangetofund()) orderState.exchangeToFund = orderStateProto.exchangetofund();
+    if (orderStateProto.has_recentsubmitmodifytime()) orderState.recentSubmitModifyTime = orderStateProto.recentsubmitmodifytime();
+    if (orderStateProto.has_submittime()) orderState.submitTime = orderStateProto.submittime();
+    if (orderStateProto.has_routingstrategy()) orderState.routingStrategy = orderStateProto.routingstrategy();
+    if (orderStateProto.has_assignedto()) orderState.assignedTo = orderStateProto.assignedto();
+    if (orderStateProto.has_trailingkey()) orderState.trailingKey = orderStateProto.trailingkey();
+    if (orderStateProto.has_crosstype()) orderState.crossType = orderStateProto.crosstype();
+    if (orderStateProto.has_ticketownersession()) orderState.ticketOwnerSession = orderStateProto.ticketownersession();
+    if (orderStateProto.has_scaleprogress()) orderState.scaleProgress = orderStateProto.scaleprogress();
 
     return orderState;
 }

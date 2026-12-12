@@ -26,6 +26,6 @@ option java_package = "com.ib.client.protobuf";
 option csharp_namespace = "IBApi.protobuf";
 
 message HistoricalNewsEnd {
-    optional int32 reqId = 1;
-    optional bool hasMore = 2;
+    optional int32 reqId = 1; // Unique request identifier used for tracking across EWrapper.
+    optional bool hasMore = 2; // Returns whether there is more data (true) or not (false).
 }
