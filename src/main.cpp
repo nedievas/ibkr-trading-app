@@ -5556,7 +5556,24 @@ static void WireIBCallbacks() {
         auto pit = g_positions.find(sym);
         if (pit != g_positions.end() &&
             (cit == g_pnlReqIdToConId.end() || pit->second.conId == cit->second)) {
-            pit->second.dailyPnL = daily;
+            core::Position& sp = pit->second;
+            sp.dailyPnL = daily;
+            // Price and unrealized P&L from this feed's market value (about
+            // once a second), as the Portfolio does; updatePortfolio re-sends
+            // them only every few minutes. g_positions keeps a future's
+            // average cost in points, so the cost basis is qty x cost x size.
+            double mult = 1.0;
+            if (sp.assetClass == "FUT") {
+                const double m = std::atof(sp.multiplier.c_str());
+                if (m > 0.0) mult = m;
+            }
+            const double sized = sp.quantity * mult;
+            if ((sp.assetClass == "STK" || sp.assetClass == "FUT") &&
+                std::isfinite(value) && std::abs(value) < 1e15 &&
+                std::abs(sized) > 1e-9 && value / sized > 0.0) {
+                sp.marketPrice   = value / sized;
+                sp.unrealizedPnL = value - sp.avgCost * sized;
+            }
             UpdateAllChartPositions();
         }
         // Portfolio keys per-leg P&L by conId (option spreads share a symbol).

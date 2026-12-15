@@ -3625,6 +3625,19 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   build clean. Not yet live-tested: needs the server version line from your
   Gateway 10.50.1k, and an order between 8 and 9 pm ET.
 
+- [x] (unplanned, 2026-12-15) — **Chart position strip's unrealized P&L
+  updates every second (1.7.10)**. Live (paper, a /NES 202703 position): the
+  chart strip's Unreal P&L didn't match the Portfolio's. The strip read price
+  and unrealized P&L from `g_positions`, which only `updatePortfolio` refreshes
+  (every few minutes); since 1.5.69 the Portfolio derives them from the
+  per-position `pnlSingle` value about once a second, and that feed only set
+  the strip's Day P&L. `onPnLSingle` now also sets the `g_positions` entry's
+  market price (value / (qty x size)) and unrealized P&L (value - qty x avg
+  cost x size; a future's cost is in points, size from its multiplier), for
+  stocks and futures. Also seen: NES (CME E-Nano S&P 500) isn't in the root
+  table but went to CME, the default. Wiring only; 598/598 pass, Linux build
+  clean. Not yet live-tested.
+
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle
 weighting, not annualised IV; **IVx** → Cboe VIX-style variance-swap integral,
