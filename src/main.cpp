@@ -6371,6 +6371,10 @@ static void WireIBCallbacks() {
         };
 
     g_IBClient->onContractDetailsEnd = [](int reqId) {
+        if (reqId == ui::OptionsChainWindow::kStrikeEnumReqId) {
+            if (g_OptionsChainWindow) g_OptionsChainWindow->OnStrikeEnumEnd(true);
+            return;
+        }
         auto it = g_futLookupReq.find(reqId);
         if (it == g_futLookupReq.end()) return;
         const std::string root = it->second;
@@ -6648,6 +6652,8 @@ static void WireIBCallbacks() {
         if (g_OptionsChainWindow) {
             if (reqId == ui::OptionsChainWindow::kSecDefReqId) {
                 g_OptionsChainWindow->OnChainError(code, msg);
+            } else if (reqId == ui::OptionsChainWindow::kStrikeEnumReqId) {
+                if (code < 2000) g_OptionsChainWindow->OnStrikeEnumEnd(false);
             } else if (reqId >= ui::OptionsChainWindow::kIvHistReqBase &&
                        reqId <  ui::OptionsChainWindow::kIvHistReqBase +
                                 ui::OptionsChainWindow::kIvHistReqCount) {

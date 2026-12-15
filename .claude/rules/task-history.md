@@ -3636,7 +3636,23 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   cost x size; a future's cost is in points, size from its multiplier), for
   stocks and futures. Also seen: NES (CME E-Nano S&P 500) isn't in the root
   table but went to CME, the default. Wiring only; 598/598 pass, Linux build
-  clean. Not yet live-tested.
+  clean. Verified live (2026-12-15).
+
+- [x] (unplanned, 2026-12-15) — **Options Chain: an expiry's strikes appear
+  only once they have all arrived (1.7.11)**. Live: SPX 0DTE sometimes showed
+  a chain with most strikes missing. An expiry's strike list comes from a
+  wildcard `reqContractDetails` (reqId 21003), one contract per callback -
+  hundreds for SPX + SPXW - and `OnStrikeEnum` switched the table to the list
+  at the first one. A request cut short (an IB error, or a reload of the chain
+  while it ran, whose late replies landed in the new chain) left that partial
+  list cached for the session, and a second expiry's request could overlap
+  the first on the same reqId. Now strikes gather in `m_enumPending` and
+  replace the table's list in `OnStrikeEnumEnd` (contractDetailsEnd on 21003);
+  an IB error on 21003 drops them and keeps the full list. One request runs at
+  a time (its end asks for the expiry shown now), replies to a request from
+  before a reload are dropped (`m_enumStale`), and a reconnect forgets the
+  request in flight. UI / wiring only; 598/598 pass, Linux build clean. Not
+  yet live-tested.
 
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle

@@ -108,6 +108,9 @@ public:
     // greeks but no market — e.g. a 311 strike) are dropped, as on tastytrade.
     void OnStrikeEnum(const std::string& expiry, double strike,
                       const std::string& tradingClass);
+    // The enumeration request finished (contractDetailsEnd, ok=true) or IB
+    // refused it (ok=false). The expiry's strikes are adopted only here, whole.
+    void OnStrikeEnumEnd(bool ok);
 
     // Live underlying quote (ATM detection, moneyness shading, header strip).
     // field: 1=bid, 2=ask, 4=last, 9=prev close.
@@ -285,7 +288,14 @@ private:
     std::unordered_map<std::string, std::string> m_expiryClass;
     std::string ClassForExpiry(const std::string& expiry) const;
     std::vector<double> m_activeStrikes;   // strikes for the selected expiry (or union fallback)
-    std::string         m_enumRequested;   // expiry whose enumeration is in flight/cached
+    // One enumeration request at a time (they share kStrikeEnumReqId).
+    // m_enumRequested = the expiry in flight (empty = none); its strikes gather
+    // in m_enumPending and replace the table's list only when the request ends,
+    // so the table never shows a half-arrived list. m_enumStale = the chain was
+    // reloaded while it was in flight: its replies are dropped.
+    std::string         m_enumRequested;
+    std::vector<double> m_enumPending;
+    bool                m_enumStale = false;
     void RebuildActiveStrikes();
     void MaybeEnumerateStrikes();
     bool        m_loading      = false;   // chain definition in flight

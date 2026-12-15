@@ -349,15 +349,18 @@ void OptionsChainWindow::MaybeEnumerateStrikes() {
     if (m_expiryIdx < 0 || m_expiryIdx >= (int)m_meta.expirations.size()) return;
     const std::string& exp = m_meta.expirations[(std::size_t)m_expiryIdx];
     if (m_expiryStrikes.count(exp)) return;   // already have it
-    if (m_enumRequested == exp) return;       // already in flight
+    if (!m_enumRequested.empty()) return;     // one in flight; its end re-checks
     if (!OnReqOptionStrikes) return;
     m_enumRequested = exp;
+    m_enumPending.clear();
+    m_enumStale = false;
     OnReqOptionStrikes(kStrikeEnumReqId, m_symbol, exp);
 }
 
 void OptionsChainWindow::OnStrikeEnum(const std::string& expiry, double strike,
                                       const std::string& tradingClass) {
     if (expiry.empty() || strike <= 0.0) return;
+    if (m_enumStale || expiry != m_enumRequested) return;   // not the request in flight
     if (isIndex()) {
         // An index legitimately lists multiple classes (SPX monthly + SPXW
         // weekly), unlike an equity's adjusted TSLA1 junk — so keep every class
@@ -379,13 +382,26 @@ void OptionsChainWindow::OnStrikeEnum(const std::string& expiry, double strike,
             tradingClass != m_meta.tradingClass)
             return;
     }
-    auto& v = m_expiryStrikes[expiry];
+    auto& v = m_enumPending;
     // Keep sorted + deduped; enumeration arrives one contract at a time.
     auto pos = std::lower_bound(v.begin(), v.end(), strike);
     if (pos == v.end() || *pos != strike) v.insert(pos, strike);
-    if (m_expiryIdx >= 0 && m_expiryIdx < (int)m_meta.expirations.size() &&
-        m_meta.expirations[(std::size_t)m_expiryIdx] == expiry)
-        RebuildActiveStrikes();
+}
+
+void OptionsChainWindow::OnStrikeEnumEnd(bool ok) {
+    if (m_enumRequested.empty()) return;
+    // A refused or cut-off request keeps the union list for that expiry;
+    // the next visit to it asks again.
+    if (ok && !m_enumStale && !m_enumPending.empty()) {
+        m_expiryStrikes[m_enumRequested] = std::move(m_enumPending);
+        if (m_expiryIdx >= 0 && m_expiryIdx < (int)m_meta.expirations.size() &&
+            m_meta.expirations[(std::size_t)m_expiryIdx] == m_enumRequested)
+            RebuildActiveStrikes();
+    }
+    m_enumPending.clear();
+    m_enumRequested.clear();
+    m_enumStale = false;
+    MaybeEnumerateStrikes();   // the expiry shown now, if it was switched meanwhile
 }
 
 void OptionsChainWindow::OnUnderlyingTick(int field, double value) {
@@ -724,6 +740,10 @@ void OptionsChainWindow::SyncSubscriptions() {
 }
 
 bool OptionsChainWindow::ResetQuotesAfterReconnect() {
+    // The old connection's strike request will never end.
+    m_enumRequested.clear();
+    m_enumPending.clear();
+    m_enumStale = false;
     m_quotes.clear();
     m_reqIdToQuote.clear();
     m_quoteIndex.clear();
@@ -798,7 +818,10 @@ void OptionsChainWindow::RequestChain() {
     m_expiryStrikes.clear();
     m_expiryClass.clear();
     m_activeStrikes.clear();
-    m_enumRequested.clear();
+    // A request still in flight belongs to the old chain: drop its replies,
+    // and wait for its end before asking again (same reqId).
+    if (!m_enumRequested.empty()) m_enumStale = true;
+    m_enumPending.clear();
     CancelAll();
     RequestIvHistory();
 
