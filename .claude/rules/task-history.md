@@ -3651,8 +3651,24 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   an IB error on 21003 drops them and keeps the full list. One request runs at
   a time (its end asks for the expiry shown now), replies to a request from
   before a reload are dropped (`m_enumStale`), and a reconnect forgets the
-  request in flight. UI / wiring only; 598/598 pass, Linux build clean. Not
-  yet live-tested.
+  request in flight. UI / wiring only; 598/598 pass, Linux build clean.
+  Verified live (2026-12-15).
+
+- [x] (unplanned, 2026-12-16) — **A GTC take-profit / stop on an Include Early
+  order was rejected (1.7.12)**. Live: Attach TP / SL on a working IBM buy
+  with Include Early on was rejected with `[10052] Invalid time in force:GTC`
+  for the TP (SELL LMT 313, GTC). `BuildBracketChildren` copies the entry, so
+  the children kept its `includeEarly`, and IB refuses GTC with Include Early.
+  A child now keeps Include Early only when its TIF is Day; a GTC child is sent
+  without it, so it can't fill in the 20:00-21:00 ET EARLY window. Covers
+  Attach, Protect and the Options Chain's entry-time TP / SL (only a stock
+  order carries the flag). The chart trade panel and the Order Book let you
+  pick GTC / OPG with Include Early ticked, which IB would refuse the same
+  way: `DrawIncludeEarlyCheckbox` gains `notDay` and greys the checkbox (with
+  a tooltip) for any TIF but DAY, and `PlaceOrder` drops the flag (logged
+  "TIF not DAY") on a non-DAY order from any path, e.g. a blotter TIF change.
+  The chart's bracket exits are built without the flag and were not affected.
+  598/598 pass, Linux build clean. Not yet live-tested.
 
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle

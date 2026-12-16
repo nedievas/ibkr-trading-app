@@ -2275,6 +2275,8 @@ void ChartWindow::DrawTradePanel() {
     }
     if (ui::EarlyEligible(m_symbol)) row.item(FlexRow::checkboxW("Include Early"), 10);
     m_earlyActive = ui::DrawIncludeEarlyCheckbox(m_includeEarly, m_symbol, rthDisabled,
+                                                 !kOrderTypes[m_orderTypeIdx].tifLocked &&
+                                                     m_tifIdx != 0,   // 0 = DAY
                                                  "Include Early##cearly");
 
     // ── TIF ─────────────────────────────────────────────────────────────────

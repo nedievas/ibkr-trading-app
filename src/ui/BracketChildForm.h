@@ -299,6 +299,8 @@ inline void BuildBracketChildren(const core::Order& entry,
         c.limitPrice = closeSigned(s.tpPrice);
         c.stopPrice  = 0.0;
         c.tif = s.tpTif == 1 ? core::TimeInForce::GTC : core::TimeInForce::Day;
+        // IB refuses GTC with Include Early (error 10052): a GTC child drops it.
+        c.includeEarly = c.includeEarly && c.tif == core::TimeInForce::Day;
         c.outsideRth = extHours;
         out.push_back(c);
     }
@@ -317,6 +319,8 @@ inline void BuildBracketChildren(const core::Order& entry,
             c.limitPrice = 0.0;
         }
         c.tif = s.slTif == 1 ? core::TimeInForce::GTC : core::TimeInForce::Day;
+        // IB refuses GTC with Include Early (error 10052): a GTC child drops it.
+        c.includeEarly = c.includeEarly && c.tif == core::TimeInForce::Day;
         c.outsideRth = extHours;
         out.push_back(c);
     }

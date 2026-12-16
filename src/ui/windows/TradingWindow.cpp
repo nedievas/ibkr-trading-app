@@ -1870,8 +1870,9 @@ void TradingWindow::DrawOrderEntry() {
                 "outside regular trading hours by IB.");
     }
     if (ui::EarlyEligible(m_symbol)) ImGui::SameLine();
-    m_earlyActive = ui::DrawIncludeEarlyCheckbox(m_includeEarly, m_symbol, rthLocked,
-                                                 "Include Early##twearly");
+    m_earlyActive = ui::DrawIncludeEarlyCheckbox(
+        m_includeEarly, m_symbol, rthLocked,
+        m_tifIdx != static_cast<int>(core::TimeInForce::Day), "Include Early##twearly");
 
     ImGui::Spacing();
     ImGui::Separator();

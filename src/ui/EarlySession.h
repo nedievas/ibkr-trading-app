@@ -22,13 +22,14 @@ inline bool EarlyEligible(const std::string& symbol) {
 }
 
 // Draws the checkbox (nothing for a future or index). `locked` disables it,
-// e.g. for an on-close order. Returns the value to send: false whenever the
-// flag can't be used, so a saved "on" never reaches a Gateway that refuses it.
+// e.g. for an on-close order; `notDay` disables it for any TIF but DAY (IB
+// refuses GTC + includeEarly, error 10052). Returns the value to send: false
+// whenever the flag can't be used, so a saved "on" never reaches IB with it.
 inline bool DrawIncludeEarlyCheckbox(bool& value, const std::string& symbol,
-                                     bool locked, const char* label) {
+                                     bool locked, bool notDay, const char* label) {
     if (!EarlyEligible(symbol)) return false;
     const bool supported = IbSupportsEarly();
-    const bool disabled = locked || !supported;
+    const bool disabled = locked || notDay || !supported;
     bool shown = value && !disabled;
     if (disabled) ImGui::BeginDisabled();
     if (ImGui::Checkbox(label, &shown)) value = shown;
@@ -40,6 +41,9 @@ inline bool DrawIncludeEarlyCheckbox(bool& value, const std::string& symbol,
                               "version of the one you are connected to.");
         else if (locked)
             ImGui::SetTooltip("On-Close orders always execute at the regular session close.");
+        else if (notDay)
+            ImGui::SetTooltip("Include Early works only with TIF DAY:\n"
+                              "IB refuses it on a GTC / IOC / FOK / OPG order.");
         else
             ImGui::SetTooltip("Also let the order fill in IB's EARLY session\n"
                               "(20:00-21:00 ET; Sundays from 18:00).\n"

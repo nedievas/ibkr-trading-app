@@ -614,11 +614,13 @@ void IBKRClient::PlaceOrder(const ::core::Order& o) {
         // EARLY (20:00-21:00 ET) is a flag, not a TIF. The API refuses the
         // order when the Gateway is older than server version 228, so the
         // flag is only sent to one that takes it; futures have no EARLY.
+        // IB also refuses it on any TIF but DAY (10052 "Invalid time in force").
         if (o.includeEarly) {
             const bool stock = c.secType == "STK";
-            if (stock && SupportsIncludeEarly()) ibOrder.includeEarly = true;
+            const bool day   = ibOrder.tif == "DAY";
+            if (stock && day && SupportsIncludeEarly()) ibOrder.includeEarly = true;
             else std::fprintf(stderr, "[placeOrder %d] includeEarly dropped (%s)\n", o.orderId,
-                              stock ? "Gateway too old" : "not a stock");
+                              !stock ? "not a stock" : !day ? "TIF not DAY" : "Gateway too old");
         }
 
         // Price fields per order type
