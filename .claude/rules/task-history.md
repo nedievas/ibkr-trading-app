@@ -3670,6 +3670,29 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   The chart's bracket exits are built without the flag and were not affected.
   598/598 pass, Linux build clean. Not yet live-tested.
 
+- [x] (unplanned, 2026-12-18) — **Weekend stock bars on the chart; weekend
+  trades count toward Monday (1.7.13)**. IB notice: US stocks now trade on
+  weekends (24/7 session, Friday 20:00 ET to Monday, via SMART to Bruce
+  Markets ATS), and weekend trades count toward Monday's trade date. The app
+  would have shaded and filtered weekend bars as EARLY / pre-market, and its
+  trade date (VWAP / CVD resets, daily pivots) would have made them a
+  separate Saturday / Sunday day.
+  - New `core::Session::Weekend`. `StockBarSession` gives it from Friday
+    20:00 ET to Sunday 21:00 ET, when the 23x5 extended session opens; the
+    weeknight 20:00-21:00 ET window stays EARLY. Sunday's "EARLY from 18:00"
+    is gone (that time is now weekend).
+  - `TradeDayNumber` moves a Saturday or Sunday date to Monday. Futures never
+    land there (CME's Sunday 18:00 open is already Monday).
+  - Chart: a **Weekend** checkbox beside Early on a stock with Ext.Hrs on
+    (`m_showWeekend`, off by default, saved as `SHOW_WEEKEND`), purple
+    shading and a legend entry; futures don't show it.
+  Not done (waits for IB's API notes or a live test): a Trading Session list
+  on the order tickets, whether 24/7 allows GTC (1.7.12 blocks GTC + Include
+  Early), and ETH / 24/7 in the Orders Ext RTH column. Whether IB sends
+  weekend bars for `useRTH = 0` history is not yet seen. `[session][23x5]`
+  cases (1 new, 1 rewritten); 599/599 pass, Linux build clean. Not yet
+  live-tested.
+
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle
 weighting, not annualised IV; **IVx** → Cboe VIX-style variance-swap integral,

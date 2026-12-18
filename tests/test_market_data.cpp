@@ -216,9 +216,17 @@ TEST_CASE("StockBarSession - 23x5 hours on a weekday (EST)", "[session][23x5]") 
     REQUIRE(core::StockBarSession(utc(2026, 12, 9, 14, 29)) == core::Session::PreMarket);  // 09:29
 }
 
-TEST_CASE("StockBarSession - Sunday EARLY from 18:00 and summer hours", "[session][23x5]") {
-    // Sun 13 Dec 2026 18:30 ET: EARLY
-    REQUIRE(core::StockBarSession(utc(2026, 12, 13, 23, 30)) == core::Session::Overnight);
+TEST_CASE("StockBarSession - weekend 24/7 session and summer hours", "[session][23x5]") {
+    // Fri 11 Dec 2026: 19:59 ET after-hours, 20:00 ET weekend
+    REQUIRE(core::StockBarSession(utc(2026, 12, 12, 0, 59)) == core::Session::AfterHours);
+    REQUIRE(core::StockBarSession(utc(2026, 12, 12, 1, 0))  == core::Session::Weekend);
+    // Sat 12 Dec 2026 noon ET
+    REQUIRE(core::StockBarSession(utc(2026, 12, 12, 17, 0)) == core::Session::Weekend);
+    // Sun 13 Dec 2026 18:30 and 20:59 ET: still weekend
+    REQUIRE(core::StockBarSession(utc(2026, 12, 13, 23, 30)) == core::Session::Weekend);
+    REQUIRE(core::StockBarSession(utc(2026, 12, 14, 1, 59)) == core::Session::Weekend);
+    // Thu 10 Dec 2026 20:30 ET: weeknight EARLY, not weekend
+    REQUIRE(core::StockBarSession(utc(2026, 12, 11, 1, 30)) == core::Session::Overnight);
     // Sun 21:30 ET: pre-market for Monday
     REQUIRE(core::StockBarSession(utc(2026, 12, 14, 2, 30)) == core::Session::PreMarket);
     // Tue 13 Jul 2027 (EDT): 20:30 EARLY, 21:00 pre-market
@@ -247,4 +255,19 @@ TEST_CASE("TradeDayNumber - stock date turns at 20:00 ET, futures at 18:00 ET", 
     // Summer (EDT): 19:59 / 20:00 ET.
     REQUIRE(core::TradeDayNumber(utc(2027, 7, 14, 0, 0), 20) ==
             core::TradeDayNumber(utc(2027, 7, 13, 23, 59), 20) + 1);
+}
+
+TEST_CASE("TradeDayNumber - weekend trades count toward Monday", "[session][23x5]") {
+    // Mon 14 Dec 2026 is day 20801.
+    const long monday = core::TradeDayNumber(utc(2026, 12, 14, 15, 0), 20);   // Mon 10:00 ET
+    REQUIRE(monday == 20801);
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 12, 1, 0), 20)   == monday);   // Fri 20:00 ET
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 12, 17, 0), 20)  == monday);   // Sat noon
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 13, 23, 30), 20) == monday);   // Sun 18:30
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 14, 2, 30), 20)  == monday);   // Sun 21:30
+    // Fri 19:59 ET is still Friday's date.
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 12, 0, 59), 20) == monday - 3);
+    // Futures: Sunday 18:00 ET open is Monday, Friday 16:00 ET is Friday.
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 13, 23, 0), 18) == monday);
+    REQUIRE(core::TradeDayNumber(utc(2026, 12, 11, 21, 0), 18) == monday - 3);
 }

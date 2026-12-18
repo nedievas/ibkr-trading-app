@@ -96,7 +96,8 @@ inline const char* TimeframeIBDuration(Timeframe tf) {
 // Classifies a UTC timestamp into US market session using DST-aware ET offset.
 // EDT (UTC-4): 2nd Sunday of March → 1st Sunday of November
 // EST (UTC-5): otherwise
-enum class Session { Regular, PreMarket, AfterHours, Overnight };
+// Weekend: US stocks only, IB's 24/7 session Fri 20:00 ET - Sun 21:00 ET.
+enum class Session { Regular, PreMarket, AfterHours, Overnight, Weekend };
 
 inline bool IsUSDST(std::time_t ts) {
     // US DST: 2nd Sunday of March (02:00) → 1st Sunday of November (02:00)
@@ -141,8 +142,10 @@ inline Session BarSession(std::time_t ts) {
 inline constexpr std::time_t kUs23x5Start = 1796598000;
 
 // Session of a stock bar. Before kUs23x5Start it is BarSession. After it,
-// Session::Overnight means the EARLY window (20:00-21:00 ET, Sundays from
-// 18:00) and 21:00-09:30 ET is PreMarket. Futures keep BarSession.
+// Session::Overnight means the weeknight EARLY window (20:00-21:00 ET) and
+// 21:00-09:30 ET is PreMarket. IB's weekend trading (24/7 session, December
+// 2026) runs from Friday 20:00 ET until Sunday 21:00 ET, when the 23x5
+// extended session opens: Session::Weekend. Futures keep BarSession.
 inline Session StockBarSession(std::time_t ts) {
     if (ts < kUs23x5Start) return BarSession(ts);
     int offsetSec = IsUSDST(ts) ? 4 * 3600 : 5 * 3600;
@@ -150,9 +153,11 @@ inline Session StockBarSession(std::time_t ts) {
     std::tm* tm = std::gmtime(&et);
     if (!tm) return Session::Regular;
     int hhmm = tm->tm_hour * 100 + tm->tm_min;
+    const int wday = tm->tm_wday;  // 0 = Sunday
+    if (wday == 6 || (wday == 5 && hhmm >= 2000) || (wday == 0 && hhmm < 2100))
+        return Session::Weekend;
     if (hhmm >= 930 && hhmm < 1600) return Session::Regular;
-    if (hhmm >= 1600 && hhmm < 2000)
-        return tm->tm_wday == 0 ? Session::Overnight : Session::AfterHours;  // Sunday: EARLY
+    if (hhmm >= 1600 && hhmm < 2000) return Session::AfterHours;
     if (hhmm >= 2000 && hhmm < 2100) return Session::Overnight;
     return Session::PreMarket;
 }
@@ -160,6 +165,9 @@ inline Session StockBarSession(std::time_t ts) {
 // Trade-date number (days since 1970-01-01) of a timestamp whose trade date
 // starts at startHourEt:00 ET the evening before: 20 for US stocks since 23x5
 // (a trade after 20:00 ET counts toward the next date), 18 for CME futures.
+// A date that falls on a Saturday or Sunday counts as Monday: IB books weekend
+// stock trades (Fri 20:00 ET onward) to Monday's trade date. Futures never
+// land there (CME's Sunday 18:00 open is already Monday's date).
 // Used to restart VWAP / CVD and to split days for the daily pivots.
 inline long TradeDayNumber(std::time_t ts, int startHourEt) {
     int offsetSec = IsUSDST(ts) ? 4 * 3600 : 5 * 3600;
@@ -167,6 +175,9 @@ inline long TradeDayNumber(std::time_t ts, int startHourEt) {
                       + static_cast<long long>(24 - startHourEt) * 3600;
     long long day = shifted / 86400;
     if (shifted < 0 && shifted % 86400 != 0) --day;
+    const long long wday = ((day + 4) % 7 + 7) % 7;  // 1970-01-01 was a Thursday; 0 = Sunday
+    if (wday == 6) day += 2;
+    else if (wday == 0) day += 1;
     return static_cast<long>(day);
 }
 

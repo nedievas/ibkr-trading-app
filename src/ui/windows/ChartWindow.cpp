@@ -140,6 +140,7 @@ void ChartWindow::SerializeSettings(core::services::StateBlock& b) const {
     // ── Display toggles ──
     SetBool(b, "USE_RTH",        m_useRTH);
     SetBool(b, "SHOW_OVERNIGHT", m_showOvernight);
+    SetBool(b, "SHOW_WEEKEND", m_showWeekend);
     SetBool(b, "SHOW_LEGEND",    m_showLegend);
     SetBool(b, "AUTO_Y",         m_autoY);
     SetDouble(b, "VOL_RATIO",    m_volumeHeightRatio);
@@ -210,6 +211,7 @@ void ChartWindow::ApplySettings(const core::services::StateBlock& b) {
     // ── Display toggles ──
     m_useRTH            = GetBool  (b, "USE_RTH",        m_useRTH);
     m_showOvernight     = GetBool  (b, "SHOW_OVERNIGHT", m_showOvernight);
+    m_showWeekend       = GetBool  (b, "SHOW_WEEKEND", m_showWeekend);
     m_showLegend        = GetBool  (b, "SHOW_LEGEND",    m_showLegend);
     m_autoY             = GetBool  (b, "AUTO_Y",         m_autoY);
     m_volumeHeightRatio = (float)GetDouble(b, "VOL_RATIO", m_volumeHeightRatio, 0.05, 0.50);
@@ -548,6 +550,7 @@ void ChartWindow::UpdateLiveBar(const core::Bar& bar) {
         if (s != core::Session::Regular) {
             if (m_useRTH) return;
             if (s == core::Session::Overnight && !m_showOvernight) return;
+            if (s == core::Session::Weekend && !m_showWeekend) return;
         }
     }
     if (m_series.bars.empty() || m_xs.empty()) return;
@@ -1104,7 +1107,7 @@ void ChartWindow::DrawToolbar() {
         bool extHours = !m_useRTH;
         if (ImGui::Checkbox("Ext.Hrs", &extHours)) {
             m_useRTH = !extHours;
-            if (m_useRTH) m_showOvernight = false;  // reset when ext hours disabled
+            if (m_useRTH) { m_showOvernight = false; m_showWeekend = false; }  // reset when ext hours disabled
             RequestNewData();
         }
         if (ImGui::IsItemHovered())
@@ -1122,8 +1125,21 @@ void ChartWindow::DrawToolbar() {
             }
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip(fut ? "Include overnight bars (20:00-04:00 ET)"
-                                      : "Include EARLY bars (20:00-21:00 ET; Sundays from 18:00).\n"
+                                      : "Include EARLY bars (20:00-21:00 ET, Monday to Thursday).\n"
                                         "Pre-market runs from 21:00 ET to the open.");
+            // US stocks also trade on weekends (IB's 24/7 session).
+            if (!fut) {
+                row.item(FlexRow::checkboxW("Weekend"), 4);
+                if (ImGui::Checkbox("Weekend###wkd", &m_showWeekend)) {
+                    RebuildFlatArrays();
+                    ComputeIndicators();
+                    m_viewInitialized = false;
+                }
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("Include weekend bars (IB's 24/7 session,\n"
+                                      "Friday 20:00 ET - Sunday 21:00 ET).\n"
+                                      "They count toward Monday's trade date.");
+            }
         }
 
         row.item(FlexRow::checkboxW("Sessions"), 4);
@@ -4795,6 +4811,7 @@ void ChartWindow::DrawSessionBands() {
             case core::Session::PreMarket:  return IM_COL32( 40, 110, 210, 50);  // blue
             case core::Session::AfterHours: return IM_COL32(210, 130,  40, 50);  // orange
             case core::Session::Overnight:  return IM_COL32( 60,  60,  75, 90);  // dim charcoal
+            case core::Session::Weekend:    return IM_COL32(140,  70, 160, 55);  // purple
             default:                        return 0;  // Regular: no shading
         }
     };
@@ -4835,8 +4852,10 @@ void ChartWindow::DrawSessionBands() {
             { "Pre-Market",  IM_COL32( 40, 110, 210, 220) },
             { "After-Hours", IM_COL32(210, 130,  40, 220) },
             { fut ? "Overnight" : "Early", IM_COL32(110, 110, 130, 220) },
+            { "Weekend",     IM_COL32(160,  90, 180, 220) },
         };
         for (const auto& e : kLeg) {
+            if (fut && e.label[0] == 'W') continue;   // futures have no weekend session
             dl->AddRectFilled(ImVec2(lx, ly + 2), ImVec2(lx + 10, ly + lh - 2), e.col, 2.f);
             dl->AddText(ImVec2(lx + 14, ly), IM_COL32(180, 180, 180, 200), e.label);
             ly += lh + 2.f;
@@ -5081,6 +5100,7 @@ void ChartWindow::RebuildFlatArrays() {
             if (s != core::Session::Regular) {
                 if (m_useRTH) continue;
                 if (s == core::Session::Overnight && !m_showOvernight) continue;
+                if (s == core::Session::Weekend && !m_showWeekend) continue;
             }
         }
         m_xs.push_back(b.timestamp);
