@@ -3693,6 +3693,18 @@ visible-row streaming, verticals planned (Task F, not yet landed). Branch
   cases (1 new, 1 rewritten); 599/599 pass, Linux build clean. Not yet
   live-tested.
 
+- [x] (unplanned, 2026-12-18) — **Worthless options show their unrealized
+  P&L (1.7.14)**. User report with a screenshot: the short GME Dec18'26 27 Call,
+  IBIT Dec18'26 49 Call and QBTS Dec18'26 6 Put (expiring that day, price 0.00)
+  showed Mkt Value 0 and Unreal P&L +0.00 instead of the premium received.
+  `OnPositionUpdate` took a row with `marketPrice < 1e-9` for a `reqPositions`
+  snapshot (qty + avg cost only) and dropped IB's value and P&L, and
+  `RecalcAccountTotals` didn't count a price of 0. New `Position::priced`
+  (set by `updatePortfolio` and by a `pnlSingle` price): a priced row at 0 is
+  an option worth nothing, and its unrealized P&L is value - cost basis (the
+  whole premium for a short). `Position::priced` default added to
+  `test_models`; 599/599 pass, Linux build clean. Not yet live-tested.
+
 Derived-metric corrections (each verified against the real definition after an
 initial wrong implementation): **expected move** → tastytrade straddle
 weighting, not annualised IV; **IVx** → Cboe VIX-style variance-swap integral,

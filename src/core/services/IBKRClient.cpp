@@ -1213,6 +1213,7 @@ void IBKRClient::updatePortfolio(const Contract& contract, Decimal position,
     pos.avgCost       = averageCost;
     pos.marketPrice   = marketPrice;
     pos.marketValue   = marketValue;
+    pos.priced        = true;
     pos.unrealizedPnL = unrealizedPNL;
     pos.realizedPnL   = realizedPNL;
     pos.costBasis     = pos.quantity * averageCost;

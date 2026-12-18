@@ -63,6 +63,10 @@ struct Position {
     double quantity      = 0.0;      // positive = long, negative = short
     double avgCost       = 0.0;      // average fill price (cost basis per share)
     double marketPrice   = 0.0;      // current bid/ask mid
+    // Set by updatePortfolio: marketPrice / marketValue / unrealizedPnL are IB's.
+    // A position snapshot (reqPositions) has none, and a price of 0 is then
+    // "not known" - while a priced row at 0 is an option worth nothing.
+    bool   priced        = false;
     double marketValue   = 0.0;      // quantity * marketPrice
     double costBasis     = 0.0;      // quantity * avgCost
 

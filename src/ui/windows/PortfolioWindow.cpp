@@ -180,7 +180,7 @@ void PortfolioWindow::OnPositionUpdate(const core::Position& pos)
             const std::string keepExpiry = p.expiry;
             const std::string keepMult   = p.multiplier;
             const std::string keepLocal  = p.localSymbol;
-            if (pos.marketPrice < 1e-9) {
+            if (!pos.priced) {
                 // Position snapshot from reqPositions: IB provides qty + avgCost only.
                 // Preserve the live market-derived fields that arrived via updatePortfolio
                 // so they aren't overwritten with zeros.
@@ -273,6 +273,7 @@ void PortfolioWindow::OnPnLSingle(long conId, double daily, double value)
         if (priced && std::isfinite(value) && std::abs(value) < 1e15 &&
             std::abs(sized) > 1e-9 && value / sized > 0.0) {
             p.marketPrice   = value / sized;
+            p.priced        = true;
             p.marketValue   = value;
             p.costBasis     = p.quantity * p.avgCost;
             p.unrealizedPnL = p.marketValue - p.costBasis;
@@ -1936,7 +1937,7 @@ void PortfolioWindow::RecalcAccountTotals()
     bool   allPriced = !m_positions.empty();
 
     for (auto& p : m_positions) {
-        if (p.marketPrice > 1e-9) {
+        if (p.priced && p.marketPrice >= 0.0) {
             // Live market price available: derive all fields. Options quote a
             // per-share price but IB reports avgCost per contract (premium ×
             // multiplier), so marketValue must carry the same multiplier or the

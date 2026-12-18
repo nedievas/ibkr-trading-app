@@ -200,6 +200,7 @@ TEST_CASE("Position struct has sane defaults", "[portfolio][defaults]") {
     REQUIRE(p.quantity       == 0.0);
     REQUIRE(p.avgCost        == 0.0);
     REQUIRE(p.marketPrice    == 0.0);
+    REQUIRE_FALSE(p.priced);
     REQUIRE(p.marketValue    == 0.0);
     REQUIRE(p.unrealizedPnL  == 0.0);
     REQUIRE(p.realizedPnL    == 0.0);
